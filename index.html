@@ -402,8 +402,33 @@
       <h2 class="font-serif-editorial text-4xl sm:text-5xl mb-6 heading-ink">
         Shipped <span class="italic">repositories</span>
       </h2>
+      <!-- Featured Flagship Project (Static for instant load & Google SEO) -->
+      <div class="card-surface p-5 sm:p-6 mb-4 border-l-2" style="border-left-color: var(--accent);">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <span class="font-mono-tech text-[10px] tracking-[0.14em] uppercase text-accent">◆ FLAGSHIP PROJECT</span>
+          <span class="font-mono-tech text-[10px] tracking-[0.12em] uppercase text-success">● CI PASSING</span>
+        </div>
+        <h3 class="font-serif-editorial text-2xl sm:text-3xl mb-2 heading-ink">
+          ChronosVM <span class="italic text-lg" style="color: var(--ink-muted);">(chronosvm-polyglot)</span>
+        </h3>
+        <p class="text-sm leading-relaxed mb-4" style="color: var(--ink-muted);">
+          Turing-complete 4-layer polyglot bytecode compiler &amp; register virtual machine built from scratch — combining a C11 generation-tagged memory arena, C++20 64-register VM, Python 3.11 Pratt parser &amp; SSA-IR optimizer, and Node.js 12-byte binary disassembler.
+        </p>
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap gap-1.5 font-mono-tech text-[10px] uppercase">
+            <span class="px-2 py-0.5 border border-hairline" style="color: var(--ink-muted);">C11</span>
+            <span class="px-2 py-0.5 border border-hairline" style="color: var(--ink-muted);">C++20</span>
+            <span class="px-2 py-0.5 border border-hairline" style="color: var(--ink-muted);">Python 3.11</span>
+            <span class="px-2 py-0.5 border border-hairline" style="color: var(--ink-muted);">Node.js</span>
+          </div>
+          <a href="https://github.com/aatif-hash/chronosvm-polyglot" target="_blank" rel="noopener noreferrer" class="btn-secondary px-3 py-1.5 font-mono-tech text-[11px] uppercase tracking-wider inline-flex items-center gap-1.5">
+            VIEW REPO <span>→</span>
+          </a>
+        </div>
+      </div>
 
-      <div id="github-repos-list" class="space-y-3">
+        
+     <div id="github-repos-list" class="space-y-3">
         <div class="card-surface p-5 font-mono-tech text-xs" style="color: var(--ink-muted);">
           Loading live repositories from github.com/aatif-hash...
         </div>

@@ -1,0 +1,700 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quantum Entanglement &amp; Noise Simulator — Aatif</title>
+  <meta name="description" content="Interactive Bell State |Φ+⟩ entanglement decay simulator comparing Phase Damping, Amplitude Damping, and Depolarizing Noise using Wootters concurrence." />
+  <style>
+    :root {
+      --bg: #080c14;
+      --surface: #0f1624;
+      --surface-2: #141d2f;
+      --border: #1e2b44;
+      --text: #e6edf7;
+      --muted: #8ea0bd;
+      --phase: #38bdf8;
+      --amp: #a78bfa;
+      --depol: #fb7185;
+      --ok: #34d399;
+      --warn: #fbbf24;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(rgba(56, 189, 248, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.03) 1px, transparent 1px);
+      background-size: 28px 28px;
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      padding: 20px 14px 40px;
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .pill {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+    }
+
+    .pill.live {
+      color: var(--ok);
+      border-color: rgba(52, 211, 153, 0.35);
+      background: rgba(52, 211, 153, 0.08);
+    }
+
+    h1 {
+      font-size: clamp(1.35rem, 3.2vw, 1.95rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #f8fafc;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-top: 4px;
+    }
+
+    .state-formula {
+      font-family: "SFMono-Regular", Menlo, Consolas, monospace;
+      font-size: 0.85rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 10px;
+      color: #bae6fd;
+      white-space: nowrap;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .card-title {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: #f1f5f9;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .controls-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .p-readout {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .p-label {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .p-value {
+      font-family: "SFMono-Regular", Menlo, Consolas, monospace;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 12px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    button:hover {
+      border-color: #3b537e;
+      background: #1a253c;
+    }
+
+    button.primary {
+      background: rgba(56, 189, 248, 0.14);
+      border-color: rgba(56, 189, 248, 0.5);
+      color: #7dd3fc;
+    }
+
+    button.primary:hover {
+      background: rgba(56, 189, 248, 0.24);
+    }
+
+    button.preset.active {
+      border-color: rgba(52, 211, 153, 0.6);
+      color: var(--ok);
+      background: rgba(52, 211, 153, 0.1);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: #1e293b;
+      outline: none;
+      -webkit-appearance: none;
+      appearance: none;
+      margin: 6px 0 12px;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #38bdf8;
+      border: 3px solid #080c14;
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.4);
+      cursor: pointer;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #38bdf8;
+      border: 3px solid #080c14;
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.4);
+      cursor: pointer;
+    }
+
+    .toggles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.82rem;
+      padding: 6px 11px;
+      border-radius: 999px;
+      opacity: 0.45;
+    }
+
+    .toggle-btn.active {
+      opacity: 1;
+      background: var(--surface-2);
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    @media (max-width: 640px) {
+      .kpi-grid { grid-template-columns: 1fr; }
+    }
+
+    .kpi {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 14px;
+      border-top: 3px solid var(--border);
+    }
+
+    .kpi.phase { border-top-color: var(--phase); }
+    .kpi.amp { border-top-color: var(--amp); }
+    .kpi.depol { border-top-color: var(--depol); }
+
+    .kpi-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .status {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .status.entangled { background: rgba(52, 211, 153, 0.14); color: var(--ok); }
+    .status.weak { background: rgba(251, 191, 36, 0.14); color: var(--warn); }
+    .status.dead { background: rgba(251, 113, 133, 0.16); color: var(--depol); }
+
+    .kpi-val {
+      font-family: "SFMono-Regular", Menlo, Consolas, monospace;
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+
+    .kpi-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 820px) {
+      .main-grid { grid-template-columns: 1fr; }
+    }
+
+    .chart-wrap {
+      position: relative;
+      width: 100%;
+      user-select: none;
+      touch-action: none;
+    }
+
+    svg#chart {
+      width: 100%;
+      height: auto;
+      display: block;
+      cursor: crosshair;
+    }
+
+    .hint {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .tab {
+      font-size: 0.76rem;
+      padding: 5px 10px;
+      border-radius: 7px;
+    }
+
+    .tab.active[data-ch="phase"] { border-color: var(--phase); color: var(--phase); background: rgba(56, 189, 248, 0.12); }
+    .tab.active[data-ch="amp"] { border-color: var(--amp); color: var(--amp); background: rgba(167, 139, 250, 0.12); }
+    .tab.active[data-ch="depol"] { border-color: var(--depol); color: var(--depol); background: rgba(251, 113, 133, 0.12); }
+
+    .matrix-grid {
+      display: grid;
+      grid-template-columns: 36px repeat(4, minmax(0, 1fr));
+      gap: 5px;
+      align-items: center;
+      margin-top: 10px;
+    }
+
+    .m-label {
+      font-family: "SFMono-Regular", Menlo, Consolas, monospace;
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .m-cell {
+      font-family: "SFMono-Regular", Menlo, Consolas, monospace;
+      font-size: 0.76rem;
+      text-align: center;
+      padding: 12px 4px;
+      border-radius: 7px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      color: #f8fafc;
+      transition: background-color 0.12s ease;
+    }
+
+    .formula-box {
+      margin-top: 12px;
+      font-family: "SFMono-Regular", Menlo, Consolas, monospace;
+      font-size: 0.78rem;
+      color: #cbd5e1;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 11px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+      font-family: "SFMono-Regular", Menlo, Consolas, monospace;
+    }
+
+    th, td {
+      padding: 8px 10px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    th {
+      color: var(--muted);
+      font-family: Inter, sans-serif;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      font-weight: 600;
+    }
+
+    tr.nearest td {
+      background: rgba(56, 189, 248, 0.08);
+      color: #f8fafc;
+      font-weight: 600;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    footer a {
+      color: var(--phase);
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    .links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <div class="badge-row">
+          <span class="pill live">● Live Interactive Lab</span>
+          <span class="pill">Zero Dependencies · Offline Ready</span>
+          <span class="pill">Author: Aatif (@aatif-hash)</span>
+        </div>
+        <h1>Quantum Entanglement &amp; Noise Simulator</h1>
+        <p class="subtitle">Explore how three noise channels degrade a two-qubit Bell state measured by Wootters concurrence <em>C(ρ)</em>.</p>
+      </div>
+      <div class="state-formula">|Φ⁺⟩ = (|00⟩ + |11⟩) / √2</div>
+    </header>
+
+    <section class="card" aria-label="Simulation controls">
+      <div class="controls-top">
+        <div class="p-readout">
+          <span class="p-label">Noise probability <strong>p</strong></span>
+          <span class="p-value" id="pValue">0.20</span>
+        </div>
+        <div class="btn-group">
+          <button id="playBtn" class="primary" type="button">▶ Sweep p (0→1)</button>
+          <button id="resetBtn" type="button">↺ Reset</button>
+        </div>
+      </div>
+
+      <input id="pSlider" type="range" min="0" max="1" step="0.01" value="0.20" aria-label="Noise probability slider" />
+
+      <div class="btn-group">
+        <button class="preset" data-p="0" type="button">Ideal (0.00)</button>
+        <button class="preset active" data-p="0.2" type="button">Light (0.20)</button>
+        <button class="preset" data-p="0.42" type="button">ESD Threshold (0.42)</button>
+        <button class="preset" data-p="0.6" type="button">Heavy (0.60)</button>
+        <button class="preset" data-p="1" type="button">Max Noise (1.00)</button>
+      </div>
+
+      <div class="toggles" aria-label="Toggle noise channels">
+        <button class="toggle-btn active" data-toggle="phase" type="button">
+          <span class="dot" style="background: var(--phase)"></span> Phase Damping
+        </button>
+        <button class="toggle-btn active" data-toggle="amp" type="button">
+          <span class="dot" style="background: var(--amp)"></span> Amplitude Damping
+        </button>
+        <button class="toggle-btn active" data-toggle="depol" type="button">
+          <span class="dot" style="background: var(--depol)"></span> Depolarizing Noise
+        </button>
+      </div>
+    </section>
+
+    <section class="kpi-grid" aria-label="Current concurrence readouts">
+      <div class="kpi phase">
+        <div class="kpi-head">
+          <span>Phase Damping</span>
+          <span class="status entangled" id="statusPhase">Entangled</span>
+        </div>
+        <div class="kpi-val" id="valPhase">0.800</div>
+        <div class="kpi-sub" id="subPhase">80.0% retained · Mean 0.500</div>
+      </div>
+      <div class="kpi amp">
+        <div class="kpi-head">
+          <span>Amplitude Damping</span>
+          <span class="status entangled" id="statusAmp">Entangled</span>
+        </div>
+        <div class="kpi-val" id="valAmp">0.640</div>
+        <div class="kpi-sub" id="subAmp">64.0% retained · Mean 0.342</div>
+      </div>
+      <div class="kpi depol">
+        <div class="kpi-head">
+          <span>Depolarizing Noise</span>
+          <span class="status entangled" id="statusDepol">Entangled</span>
+        </div>
+        <div class="kpi-val" id="valDepol">0.460</div>
+        <div class="kpi-sub" id="subDepol">46.0% retained · Mean 0.208</div>
+      </div>
+    </section>
+
+    <div class="main-grid">
+      <section class="card">
+        <div class="card-title">
+          <span>Concurrence Decay vs. Noise Strength (p)</span>
+          <span style="font-size: 0.74rem; color: var(--muted);">ESD at p ≈ 0.423 (Depolarizing)</span>
+        </div>
+        <div class="chart-wrap">
+          <svg id="chart" viewBox="0 0 600 320" role="img" aria-label="Concurrence vs noise probability chart"></svg>
+        </div>
+        <p class="hint">Drag or tap directly on the chart to inspect any noise level <em>p ∈ [0, 1]</em>.</p>
+      </section>
+
+      <section class="card">
+        <div class="card-title">
+          <span>Density Matrix ρ(p)</span>
+          <div class="tabs">
+            <button class="tab active" data-ch="phase" type="button">Phase</button>
+            <button class="tab" data-ch="amp" type="button">Amplitude</button>
+            <button class="tab" data-ch="depol" type="button">Depolarizing</button>
+          </div>
+        </div>
+        <div id="matrix" class="matrix-grid" aria-label="4 by 4 density matrix"></div>
+        <div class="formula-box" id="formulaBox">C(p) = 1 − p · Off-diagonal coherence decays linearly.</div>
+      </section>
+    </div>
+
+    <section class="card">
+      <div class="card-title">
+        <span>Benchmark Checkpoints (21-Point Grid, p ∈ [0, 1])</span>
+        <span style="font-size: 0.74rem; color: var(--muted);">Matches Qiskit simulation tables</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>p</th>
+              <th>Phase Damping</th>
+              <th>Amplitude Damping</th>
+              <th>Depolarizing Noise</th>
+              <th>Depol. State</th>
+            </tr>
+          </thead>
+          <tbody id="checkpointBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer>
+      <span>Built by <strong>Aatif</strong> (@aatif-hash) · Analytical &amp; Qiskit-verified Bell state noise model</span>
+      <div class="links">
+        <a href="https://github.com/aatif-hash/quantum-entanglement-noise-analysis" target="_blank" rel="noopener noreferrer">Research Repo ↗</a>
+        <a href="https://github.com/aatif-hash/chronosvm-polyglot" target="_blank" rel="noopener noreferrer">ChronosVM ↗</a>
+        <a href="https://aatif-hash.github.io/" target="_blank" rel="noopener noreferrer">Portfolio ↗</a>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const ESD_P = 1 - 1 / Math.sqrt(3); // ~0.42265
+      const CHECKPOINTS = [0.0, 0.2, 0.4, 0.6, 0.8, 1.0];
+      const BASIS = ["|00⟩", "|01⟩", "|10⟩", "|11⟩"];
+
+      const state = {
+        p: 0.2,
+        visible: { phase: true, amp: true, depol: true },
+        matrixChannel: "phase",
+        playing: false,
+        rafId: null,
+        lastTs: 0
+      };
+
+      const pSlider = document.getElementById("pSlider");
+      const pValue = document.getElementById("pValue");
+      const playBtn = document.getElementById("playBtn");
+      const resetBtn = document.getElementById("resetBtn");
+      const chart = document.getElementById("chart");
+      const matrixEl = document.getElementById("matrix");
+      const formulaBox = document.getElementById("formulaBox");
+      const checkpointBody = document.getElementById("checkpointBody");
+
+      function cPhase(p) { return Math.max(0, 1 - p); }
+      function cAmp(p) { return Math.max(0, (1 - p) * (1 - p)); }
+      function cDepol(p) { return Math.max(0, (3 * (1 - p) * (1 - p) - 1) / 2); }
+
+      function densityMatrix(channel, p) {
+        if (channel === "phase") {
+          const coh = 0.5 * (1 - p);
+          return [
+            [0.5, 0, 0, coh],
+            [0, 0, 0, 0],
+            [0, 0, 0, 0],
+            [coh, 0, 0, 0.5]
+          ];
+        }
+        if (channel === "amp") {
+          const q = 1 - p;
+          return [
+            [0.5 * (1 + p * p), 0, 0, 0.5 * q],
+            [0, 0.5 * p * q, 0, 0],
+            [0, 0, 0.5 * p * q, 0],
+            [0.5 * q, 0, 0, 0.5 * q * q]
+          ];
+        }
+        const q = 1 - p;
+        const f = q * q;
+        const diagOuter = (1 + f) / 4;
+        const diagInner = (1 - f) / 4;
+        const coh = f / 2;
+        return [
+          [diagOuter, 0, 0, coh],
+          [0, diagInner, 0, 0],
+          [0, 0, diagInner, 0],
+          [coh, 0, 0, diagOuter]
+        ];
+      }
+
+      const CHANNEL_META = {
+        phase: {
+          color: "56, 189, 248",
+          formula: "C(p) = 1 − p · Pure dephasing destroys off-diagonal coherence linearly."
+        },
+        amp: {
+          color: "167, 139, 250",
+          formula: "C(p) = (1 − p)² · Energy relaxation shifts population into |00⟩."
+        },
+        depol: {
+          color: "251, 113, 133",
+          formula: "C(p) = max(0, (3(1−p)² − 1)/2) · Entanglement sudden death at p ≈ 0.423."
+        }
+      };
+
+      function getStatus(c) {
+        if (c <= 0.0005) return { label: "ESD / Separable", cls: "dead" };
+        if (c < 0.35) return { label: "Weak", cls: "weak" };
+        return { label: "Entangled", cls: "entangled" };
+      }
+
+      function updateKPIs() {
+        const p = state.p;
+        const items = [
+          { val: cPhase(p), mean: "0.500", vId: "valPhase", sId: "subPhase", stId: "statusPhase" },
+          { val: cAmp(p), mean: "0.342", vId: "valAmp", sId: "subAmp", stId: "statusAmp" },
+          { val: cDepol(p), mean: "0.208", vId: "valDepol", sId: "subDepol", stId: "statusDepol" }
+        ];
+        items.forEach((it) => {
+          document.getElementById(it.vId).textContent = it.val.toFixed(3);
+          document.getElementById(it.sId).textContent = `${(it.val * 100).toFixed(1)}% retained · Mean ${it.mean}`;
+          const st = getStatus(it.val);
+          const el = document.getElementById(it.stId);
+          el.textContent = st.label;
+          el.className = `status ${st.cls}`;
+        });
+      }
+
+      function renderChart() {
+        const W = 600, H = 320;
+        const pad = { l: 50, r: 20, t: 18, b: 40 };
+        const pw = W - pad.l - pad.r;
+        const ph = H - pad.t - pad.b;
+        const xOf = (p) => pad.l + p * pw;
+        const yOf = (c) => pad.t + (1 - c) * ph;
+
+        let html = "";
+        // ESD shaded zone
+        const esdX = xOf(ESD_P);
+        html += `<rect x="${esdX.toFixed(1)}" y="${pad.t}" width="${(

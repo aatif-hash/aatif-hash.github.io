@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://aatif-hash.github.io/sitemap.xml

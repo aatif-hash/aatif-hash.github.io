@@ -394,7 +394,7 @@
       </div>
     </section>
 
-    <!-- 02 — GITHUB & PROJECTS (REAL PUBLIC REPOS ONLY) -->
+        <!-- 02 — GITHUB & PROJECTS -->
     <section id="work" class="section-divider pt-12 pb-14">
       <div class="font-mono-tech text-[11px] tracking-[0.16em] uppercase mb-3" style="color: var(--ink-muted);">
         — 02 — WORK &amp; GITHUB
@@ -402,17 +402,18 @@
       <h2 class="font-serif-editorial text-4xl sm:text-5xl mb-6 heading-ink">
         Shipped <span class="italic">repositories</span>
       </h2>
-      <!-- Featured Flagship Project (Static for instant load & Google SEO) -->
+
+      <!-- Featured Flagship Project -->
       <div class="card-surface p-5 sm:p-6 mb-4 border-l-2" style="border-left-color: var(--accent);">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
           <span class="font-mono-tech text-[10px] tracking-[0.14em] uppercase text-accent">◆ FLAGSHIP PROJECT</span>
-          <span class="font-mono-tech text-[10px] tracking-[0.12em] uppercase text-success">● CI PASSING</span>
+          <span class="font-mono-tech text-[10px] tracking-[0.12em] uppercase text-success">● v1.0.0 · CI PASSING</span>
         </div>
         <h3 class="font-serif-editorial text-2xl sm:text-3xl mb-2 heading-ink">
           ChronosVM <span class="italic text-lg" style="color: var(--ink-muted);">(chronosvm-polyglot)</span>
         </h3>
         <p class="text-sm leading-relaxed mb-4" style="color: var(--ink-muted);">
-          Turing-complete 4-layer polyglot bytecode compiler &amp; register virtual machine built from scratch — combining a C11 generation-tagged memory arena, C++20 64-register VM, Python 3.11 Pratt parser &amp; SSA-IR optimizer, and Node.js 12-byte binary disassembler.
+          Turing-complete 4-layer polyglot bytecode compiler &amp; register virtual machine built from scratch — C11 generation-tagged memory arena, C++20 64-register VM, Python 3.11 Pratt parser &amp; SSA-IR optimizer, and Node.js 12-byte binary disassembler.
         </p>
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div class="flex flex-wrap gap-1.5 font-mono-tech text-[10px] uppercase">
@@ -421,14 +422,65 @@
             <span class="px-2 py-0.5 border border-hairline" style="color: var(--ink-muted);">Python 3.11</span>
             <span class="px-2 py-0.5 border border-hairline" style="color: var(--ink-muted);">Node.js</span>
           </div>
-          <a href="https://github.com/aatif-hash/chronosvm-polyglot" target="_blank" rel="noopener noreferrer" class="btn-secondary px-3 py-1.5 font-mono-tech text-[11px] uppercase tracking-wider inline-flex items-center gap-1.5">
-            VIEW REPO <span>→</span>
-          </a>
+          <div class="flex flex-wrap gap-2 font-mono-tech text-[11px] uppercase tracking-wider">
+            <a href="https://aatif-hash.github.io/chronosvm-lab.html" class="btn-primary px-3 py-1.5">Live Lab →</a>
+            <a href="https://github.com/aatif-hash/chronosvm-polyglot" target="_blank" rel="noopener noreferrer" class="btn-secondary px-3 py-1.5">Repo ↗</a>
+          </div>
         </div>
       </div>
 
-        
-     <div id="github-repos-list" class="space-y-3">
+      <!-- Research Project & Live Quantum Lab -->
+      <div class="card-surface p-5 sm:p-6 mb-4 border-l-2" style="border-left-color: var(--secondary);">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <span class="font-mono-tech text-[10px] tracking-[0.14em] uppercase" style="color: var(--secondary);">◆ RESEARCH PROJECT</span>
+          <span class="font-mono-tech text-[10px] tracking-[0.12em] uppercase text-success">● LIVE SIMULATOR</span>
+        </div>
+        <h3 class="font-serif-editorial text-2xl sm:text-3xl mb-2 heading-ink">
+          Quantum Entanglement <span class="italic text-lg" style="color: var(--ink-muted);">Noise Analysis</span>
+        </h3>
+        <p class="text-sm leading-relaxed mb-4" style="color: var(--ink-muted);">
+          Qiskit study comparing Bell-state (|Φ+⟩) concurrence decay under Phase Damping (mean 0.500), Amplitude Damping (0.342), and Depolarizing Noise (0.208), paired with a live interactive browser simulator.
+        </p>
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap gap-1.5 font-mono-tech text-[10px] uppercase">
+            <span class="px-2 py-0.5 border border-hairline" style="color: var(--ink-muted);">Qiskit</span>
+            <span class="px-2 py-0.5 border border-hairline" style="color: var(--ink-muted);">Quantum</span>
+            <span class="px-2 py-0.5 border border-hairline" style="color: var(--ink-muted);">Colab</span>
+          </div>
+          <div class="flex flex-wrap gap-2 font-mono-tech text-[11px] uppercase tracking-wider">
+            <a href="https://aatif-hash.github.io/quantum-lab.html" class="btn-primary px-3 py-1.5">Quantum Lab →</a>
+            <a href="https://github.com/aatif-hash/quantum-entanglement-noise-analysis" target="_blank" rel="noopener noreferrer" class="btn-secondary px-3 py-1.5">Repo ↗</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Open Source Contributions (4 Merged PRs) -->
+      <div class="card-surface p-5 sm:p-6 mb-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-hairline">
+          <span class="font-mono-tech text-[10px] tracking-[0.14em] uppercase text-accent">◆ OPEN SOURCE CONTRIBUTIONS</span>
+          <span class="font-mono-tech text-[10px] tracking-[0.12em] uppercase text-success">● 4 MERGED PRs</span>
+        </div>
+        <ul class="space-y-3 text-sm" style="color: var(--ink-muted);">
+          <li>
+            <a href="https://github.com/esploro-group/regllm/pull/192" target="_blank" rel="noopener noreferrer" class="font-mono-tech text-xs font-semibold heading-ink hover:underline">esploro-group/regllm#192 ↗</a>
+            — Upper-case host &amp; default port (:443, :80) validation in Python with offline parametrized pytest tests (5 checks passed).
+          </li>
+          <li>
+            <a href="https://github.com/esploro-group/regulus/pull/294" target="_blank" rel="noopener noreferrer" class="font-mono-tech text-xs font-semibold heading-ink hover:underline">esploro-group/regulus#294 ↗</a>
+            — Fixed Turkish locale bug in Java 21 PurposeCodePolicyGuard using Locale.ROOT + JUnit 5 tests (3 checks passed).
+          </li>
+          <li>
+            <a href="https://github.com/esploro-group/talent/pull/91" target="_blank" rel="noopener noreferrer" class="font-mono-tech text-xs font-semibold heading-ink hover:underline">esploro-group/talent#91 ↗</a>
+            — Added contributor profile entry (people/aatif-hash.md) to the Esploro Group directory.
+          </li>
+          <li>
+            <a href="https://github.com/esploro-group/regulus/pull/159" target="_blank" rel="noopener noreferrer" class="font-mono-tech text-xs font-semibold heading-ink hover:underline">esploro-group/regulus#159 ↗</a>
+            — Clear ValueError for conflicting RegulusPlugin.__init__ arguments with Python unit tests.
+          </li>
+        </ul>
+      </div>
+
+      <div id="github-repos-list" class="space-y-3">
         <div class="card-surface p-5 font-mono-tech text-xs" style="color: var(--ink-muted);">
           Loading live repositories from github.com/aatif-hash...
         </div>

@@ -1,0 +1,1562 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ak786 v0.6 — Hardened Genesis Studio</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #070a11;
+      --surface: #0e1522;
+      --border: #223047;
+      --red: #ef4444;
+      --cyan: #38bdf8;
+      --green: #22c55e;
+      --amber: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: radial-gradient(900px 420px at 85% -10%, rgba(56, 189, 248, 0.12), transparent 60%), var(--bg);
+      color: #e5e7eb;
+      min-height: 100vh;
+    }
+    .mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .glass { background: rgba(14, 21, 34, 0.94); border: 1px solid var(--border); }
+    .tab-btn { transition: all 0.15s ease; white-space: nowrap; }
+    .tab-btn.active {
+      background: rgba(239, 68, 68, 0.15);
+      border-color: rgba(239, 68, 68, 0.55);
+      color: #fecaca;
+    }
+    .editor-wrap { display: flex; background: #080d16; height: 370px; overflow: hidden; }
+    .line-nums {
+      user-select: none; margin: 0; padding: 12px 10px 12px 8px;
+      text-align: right; color: #4b5c77; background: #0a101b;
+      border-right: 1px solid #1d293d; font-size: 12.5px; line-height: 1.6;
+      overflow: hidden; flex-shrink: 0; white-space: pre;
+    }
+    textarea.code-input {
+      background: #080d16; color: #eef2f7; caret-color: #ef4444;
+      border: 0; margin: 0; padding: 12px; width: 100%; height: 100%;
+      font-size: 12.5px; line-height: 1.6; tab-size: 2;
+      white-space: pre; overflow: auto; resize: none;
+    }
+    textarea.code-input:focus { outline: none; box-shadow: inset 0 0 0 1px rgba(239, 68, 68, 0.55); }
+    textarea.legacy-box {
+      background: #080d16; color: #eef2f7; border: 1px solid var(--border);
+      line-height: 1.55; tab-size: 2; resize: vertical;
+    }
+    textarea.legacy-box:focus { outline: none; border-color: var(--cyan); }
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 10.5px; font-weight: 600; padding: 2px 8px;
+      border-radius: 9999px; letter-spacing: 0.02em;
+    }
+    .scroll-x { overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+    .scroll-x::-webkit-scrollbar { display: none; }
+    .toast {
+      position: fixed; top: 14px; left: 50%;
+      transform: translateX(-50%) translateY(-16px);
+      opacity: 0; pointer-events: none; transition: all 0.2s ease; z-index: 60;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body class="antialiased">
+  <div class="max-w-7xl mx-auto px-3 sm:px-5 py-4 sm:py-5">
+    <!-- Header -->
+    <header class="glass rounded-2xl px-4 py-3.5 sm:px-5 flex flex-wrap items-center justify-between gap-3 mb-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-red-500 to-sky-600 flex items-center justify-center font-extrabold text-white text-sm shadow-lg shadow-red-950/40 shrink-0">
+          AK
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white">Ak786 Compiler Studio</h1>
+            <span class="badge bg-red-500/15 text-red-300 border border-red-500/35">v0.6 Genesis</span>
+            <span class="badge bg-sky-500/15 text-sky-300 border border-sky-500/35">RFC-0.2</span>
+          </div>
+          <p class="text-xs text-slate-400 truncate">Owner: Aatif (<span class="mono text-slate-300">@aatif-hash</span>) · Sound branch/loop taint · Lexical scopes · Context validators</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 w-full sm:w-auto flex-wrap">
+        <select id="presetSelect" aria-label="Load Ak786 preset"
+          class="flex-1 sm:flex-none bg-[#09101a] border border-[#223047] text-slate-200 text-xs rounded-xl px-3 py-2 focus:outline-none focus:border-red-500">
+          <option value="hello">1. Hello, URLs &amp; if/else</option>
+          <option value="contextSafe">2. Context-Aware Validators</option>
+          <option value="branchBypass">3. Branch Taint Catch (if false)</option>
+          <option value="loopBypass">4. Loop Fixed-Point Taint Catch</option>
+          <option value="scopeUnknown">5. Block Scope &amp; Unknown Call</option>
+          <option value="bugs">6. Pre-Run Bug Catcher</option>
+        </select>
+        <button id="checkOnlyBtn" type="button" class="px-3 py-2 rounded-xl border border-[#2a3b56] bg-[#121c2d] hover:bg-[#19273e] text-slate-200 text-xs font-semibold transition">Check</button>
+        <button id="runBtn" type="button" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 active:scale-[0.98] text-white text-xs font-semibold transition shadow-md shadow-red-950/50">▶ Build &amp; Run</button>
+      </div>
+    </header>
+
+    <!-- Tabs -->
+    <nav class="scroll-x flex items-center gap-2 mb-4 pb-1" role="tablist" aria-label="Workspace tabs">
+      <button type="button" role="tab" aria-selected="true" data-tab="studio" class="tab-btn active px-3.5 py-2 rounded-xl border border-[#223047] bg-[#0e1522] text-xs font-semibold text-slate-300">Studio</button>
+      <button type="button" role="tab" aria-selected="false" data-tab="compiler" class="tab-btn px-3.5 py-2 rounded-xl border border-[#223047] bg-[#0e1522] text-xs font-semibold text-slate-300">Compiler Explorer</button>
+      <button type="button" role="tab" aria-selected="false" data-tab="security" class="tab-btn px-3.5 py-2 rounded-xl border border-[#223047] bg-[#0e1522] text-xs font-semibold text-slate-300">Security Lab</button>
+      <button type="button" role="tab" aria-selected="false" data-tab="auditor" class="tab-btn px-3.5 py-2 rounded-xl border border-[#223047] bg-[#0e1522] text-xs font-semibold text-slate-300">Legacy Auditor</button>
+      <button type="button" role="tab" aria-selected="false" data-tab="architecture" class="tab-btn px-3.5 py-2 rounded-xl border border-[#223047] bg-[#0e1522] text-xs font-semibold text-slate-300">RFC-0.2 Genesis</button>
+    </nav>
+
+    <!-- TAB 1: Studio -->
+    <section id="tab-studio" class="space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-7 glass rounded-2xl overflow-hidden flex flex-col">
+          <div class="px-4 py-2.5 bg-[#0a101b] border-b border-[#223047] flex items-center justify-between gap-2 flex-wrap">
+            <div class="flex items-center gap-2 text-xs text-slate-300">
+              <span class="w-2.5 h-2.5 rounded-full bg-red-500"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+              <span id="activeFileName" class="mono text-slate-300 ml-1">hello.ak</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button id="copyCodeBtn" type="button" class="text-[11px] px-2.5 py-1 rounded-lg border border-[#2a3b56] text-slate-300 hover:bg-slate-800 transition">Copy</button>
+              <button id="exportAkBtn" type="button" class="text-[11px] px-2.5 py-1 rounded-lg border border-[#2a3b56] text-sky-300 hover:bg-slate-800 transition">Export .ak</button>
+              <button id="clearCodeBtn" type="button" class="text-[11px] px-2.5 py-1 rounded-lg border border-red-900/60 text-red-300 hover:bg-red-950/50 transition">Clear</button>
+            </div>
+          </div>
+
+          <div class="editor-wrap">
+            <pre id="lineNums" class="line-nums mono">1</pre>
+            <textarea id="codeEditor" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" class="code-input mono"></textarea>
+          </div>
+
+          <div class="px-4 py-2.5 border-t border-[#223047] bg-[#0a101b] flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span id="liveStatusPill" class="badge bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Ready</span>
+            <span id="tokenCountMeta" class="mono text-[11px] text-slate-400">0 tokens · 0 lines</span>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 space-y-4">
+          <div class="glass rounded-2xl overflow-hidden">
+            <div class="px-4 py-2.5 bg-[#0a101b] border-b border-[#223047] flex items-center justify-between">
+              <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300">Build Diagnostics (Layer 1)</h2>
+              <span id="diagCountBadge" class="badge bg-slate-800 text-slate-300">0</span>
+            </div>
+            <div id="diagPanel" class="p-3.5 space-y-2 max-h-[220px] overflow-y-auto text-xs"></div>
+          </div>
+
+          <div class="glass rounded-2xl overflow-hidden">
+            <div class="px-4 py-2.5 bg-[#0a101b] border-b border-[#223047] flex items-center justify-between">
+              <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300">Safe AST VM Output</h2>
+              <span id="vmStateBadge" class="badge bg-slate-800 text-slate-400">IDLE</span>
+            </div>
+            <pre id="consoleOutput" class="mono text-xs p-3.5 m-0 bg-[#080d16] text-emerald-300 min-h-[135px] max-h-[220px] overflow-auto whitespace-pre-wrap"></pre>
+            <div class="px-4 py-2 border-t border-[#223047] bg-[#0a101b] grid grid-cols-3 gap-2 text-[11px] text-slate-400">
+              <div>Steps: <span id="statSteps" class="mono text-slate-200">0</span>/<span id="statBudget" class="mono text-slate-300">200</span></div>
+              <div>Caps: <span id="statCaps" class="mono text-sky-300">none</span></div>
+              <div>Bounds: <span class="mono text-emerald-300">Finite+Safe</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass rounded-2xl p-3.5 sm:p-4">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Context-Aware Validators (Replaces Universal verify)</div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px] mono">
+          <div class="bg-[#0a101b] border border-[#223047] rounded-xl px-2.5 py-2 text-slate-300"><span class="text-sky-300">verify_sql_ident</span>(x) → db.query</div>
+          <div class="bg-[#0a101b] border border-[#223047] rounded-xl px-2.5 py-2 text-slate-300"><span class="text-sky-300">verify_url</span>(x) → net.fetch</div>
+          <div class="bg-[#0a101b] border border-[#223047] rounded-xl px-2.5 py-2 text-slate-300"><span class="text-sky-300">verify_text</span>(x) → say / fs.write</div>
+          <div class="bg-[#0a101b] border border-[#223047] rounded-xl px-2.5 py-2 text-slate-300"><span class="text-sky-300">verify_path</span>(x) → fs.read (no ..)</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: Compiler Explorer -->
+    <section id="tab-compiler" class="hidden space-y-4">
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="glass rounded-2xl p-3.5"><div id="mTokens" class="text-xl font-extrabold text-white">0</div><div class="text-[11px] text-slate-400">Tokens</div></div>
+        <div class="glass rounded-2xl p-3.5"><div id="mAst" class="text-xl font-extrabold text-sky-300">0</div><div class="text-[11px] text-slate-400">AST Nodes</div></div>
+        <div class="glass rounded-2xl p-3.5"><div id="mVars" class="text-xl font-extrabold text-emerald-300">0</div><div class="text-[11px] text-slate-400">Top-Level Symbols</div></div>
+        <div class="glass rounded-2xl p-3.5"><div id="mIr" class="text-xl font-extrabold text-amber-300">0</div><div class="text-[11px] text-slate-400">IR Instructions</div></div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="glass rounded-2xl overflow-hidden">
+          <div class="px-4 py-2.5 bg-[#0a101b] border-b border-[#223047] flex items-center justify-between">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300">Lexer Token Stream</h2>
+            <button id="toggleTokensBtn" type="button" class="text-[11px] px-2 py-0.5 rounded-lg border border-[#2a3b56] text-slate-300 hover:bg-slate-800 hidden">Show all</button>
+          </div>
+          <div id="tokenView" class="p-3 bg-[#080d16] max-h-[300px] overflow-y-auto flex flex-wrap gap-1.5 text-[11px] mono"></div>
+          <div id="tokenTruncNotice" class="hidden px-3 py-1.5 text-[11px] text-amber-300 bg-[#0a101b] border-t border-[#223047]"></div>
+        </div>
+
+        <div class="glass rounded-2xl overflow-hidden">
+          <div class="px-4 py-2.5 bg-[#0a101b] border-b border-[#223047] flex items-center justify-between">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300">Verified Teaching IR</h2>
+            <span class="badge bg-amber-500/15 text-amber-300 border border-amber-500/30">Pseudo-IR</span>
+          </div>
+          <pre id="irView" class="mono text-[11px] p-3.5 m-0 bg-[#080d16] text-emerald-200 max-h-[300px] overflow-auto whitespace-pre-wrap"></pre>
+        </div>
+      </div>
+
+      <div class="glass rounded-2xl overflow-hidden">
+        <div class="px-4 py-2.5 bg-[#0a101b] border-b border-[#223047] flex items-center justify-between">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300">Parsed Abstract Syntax Tree (AST)</h2>
+          <span class="badge bg-sky-500/15 text-sky-300 border border-sky-500/30">JSON View</span>
+        </div>
+        <pre id="astView" class="mono text-[11px] p-3.5 m-0 bg-[#080d16] text-sky-200 max-h-[380px] overflow-auto whitespace-pre-wrap"></pre>
+      </div>
+    </section>
+
+    <!-- TAB 3: Security Lab -->
+    <section id="tab-security" class="hidden space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="glass rounded-2xl overflow-hidden">
+          <div class="px-4 py-2.5 bg-[#0a101b] border-b border-[#223047] flex items-center justify-between">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300">Context Taint &amp; Capability Lattice</h2>
+            <span class="badge bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">May-Taint Fixed Point</span>
+          </div>
+          <div id="secReport" class="p-4 space-y-3 text-xs"></div>
+        </div>
+
+        <div class="glass rounded-2xl overflow-hidden">
+          <div class="px-4 py-2.5 bg-[#0a101b] border-b border-[#223047] flex items-center justify-between">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300">Hardening Status (v0.6)</h2>
+            <span class="badge bg-amber-500/15 text-amber-300 border border-amber-500/30">HONEST BOUNDARY</span>
+          </div>
+          <div class="p-4 text-xs space-y-3">
+            <div id="aiHintsList" class="space-y-2"></div>
+            <div class="rounded-xl p-3 bg-[#0a101b] border border-[#223047] text-[11px] text-slate-400 leading-relaxed">
+              <strong class="text-slate-200">Boundary:</strong> This browser studio is a demonstrator/workbench — <span class="mono">net.*</span>, <span class="mono">db.*</span>, <span class="mono">shell.*</span>, <span class="mono">fs.*</span>, and <span class="mono">ai.*</span> are strictly simulated. Passing checks here does not substitute for OS sandboxing, cryptographic review, or native compiler tests.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: Legacy Auditor -->
+    <section id="tab-auditor" class="hidden space-y-4">
+      <div class="glass rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-sm font-bold text-white">Authorized Legacy Code Auditor (<span class="mono text-sky-300">bridge/</span>)</h2>
+          <p class="text-xs text-slate-400 mt-0.5">Heuristic pattern scanner for Python, C/C++, Java, and JS/TS — review leads only, not a full AST parser.</p>
+        </div>
+        <div class="flex items-center gap-2 w-full sm:w-auto flex-wrap">
+          <select id="legacyLangSelect" aria-label="Source language"
+            class="flex-1 sm:flex-none bg-[#09101a] border border-[#223047] text-slate-200 text-xs rounded-xl px-3 py-2 focus:outline-none focus:border-sky-500">
+            <option value="python">Python</option>
+            <option value="cpp">C / C++</option>
+            <option value="java">Java</option>
+            <option value="js">JavaScript / TS</option>
+          </select>
+          <button id="loadLegacySampleBtn" type="button" class="px-3 py-2 rounded-xl border border-[#2a3b56] text-slate-200 text-xs font-semibold hover:bg-slate-800 transition">Load sample</button>
+          <button id="auditBtn" type="button" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold transition">Scan snippet</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="glass rounded-2xl overflow-hidden">
+          <div class="px-4 py-2.5 bg-[#0a101b] border-b border-[#223047] flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-300">Legacy Source Input</span>
+            <span id="legacySampleLabel" class="mono text-[11px] text-slate-400">python</span>
+          </div>
+          <div class="p-3">
+            <textarea id="legacyInput" spellcheck="false" class="legacy-box mono text-xs w-full min-h-[240px] rounded-xl p-3"></textarea>
+          </div>
+        </div>
+
+        <div class="glass rounded-2xl overflow-hidden">
+          <div class="px-4 py-2.5 bg-[#0a101b] border-b border-[#223047] flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-300">Conservative Ak786 Template</span>
+            <button id="loadTemplateBtn" type="button" class="text-[11px] px-2.5 py-1 rounded-lg bg-emerald-600/20 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-600/30 transition">Open template →</button>
+          </div>
+          <pre id="migratedOutput" class="mono text-xs p-3.5 m-0 bg-[#080d16] text-emerald-200 min-h-[264px] overflow-auto whitespace-pre-wrap"></pre>
+        </div>
+      </div>
+
+      <div class="glass rounded-2xl overflow-hidden">
+        <div class="px-4 py-2.5 bg-[#0a101b] border-b border-[#223047] flex items-center justify-between">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300">Static Security Findings</h3>
+          <span id="auditSummaryBadge" class="badge bg-slate-800 text-slate-300">0</span>
+        </div>
+        <div id="auditFindings" class="p-4 space-y-2 text-xs"></div>
+      </div>
+    </section>
+
+    <!-- TAB 5: RFC-0.2 Genesis -->
+    <section id="tab-architecture" class="hidden space-y-4">
+      <div class="glass rounded-2xl p-4 sm:p-5">
+        <h2 class="text-sm font-bold text-white mb-2">v0.6 Hardening Fixes (All Review Gaps Closed)</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs">
+          <div class="rounded-xl p-3 border border-emerald-500/35 bg-emerald-500/10">
+            <div class="font-bold text-emerald-300">1. Branch May-Taint Merge</div>
+            <div class="text-slate-300 mt-1"><span class="mono">if false { q = "safe" }</span> no longer clears taint — merges <span class="mono">then ∪ else</span> conservatively.</div>
+          </div>
+          <div class="rounded-xl p-3 border border-emerald-500/35 bg-emerald-500/10">
+            <div class="font-bold text-emerald-300">2. Loop Fixed-Point Analysis</div>
+            <div class="text-slate-300 mt-1"><span class="mono">repeat</span> re-analyzes body until taint stabilizes; catches <span class="mono">db.query(q)</span> before <span class="mono">q = u</span>.</div>
+          </div>
+          <div class="rounded-xl p-3 border border-emerald-500/35 bg-emerald-500/10">
+            <div class="font-bold text-emerald-300">3. Strict Host Call Allowlist</div>
+            <div class="text-slate-300 mt-1">Unknown calls like <span class="mono">foo.bar("x")</span> fail pre-run with <span class="mono">AK-UNKNOWN-CALL</span>.</div>
+          </div>
+          <div class="rounded-xl p-3 border border-emerald-500/35 bg-emerald-500/10">
+            <div class="font-bold text-emerald-300">4. True Lexical Block Scope</div>
+            <div class="text-slate-300 mt-1"><span class="mono">let</span> inside <span class="mono">if</span>/<span class="mono">repeat</span> stays block-local in BOTH static checker &amp; VM.</div>
+          </div>
+          <div class="rounded-xl p-3 border border-emerald-500/35 bg-emerald-500/10">
+            <div class="font-bold text-emerald-300">5. Context-Aware Validators</div>
+            <div class="text-slate-300 mt-1"><span class="mono">verify()</span> keeps taint; use <span class="mono">verify_sql_ident</span>, <span class="mono">verify_url</span>, or <span class="mono">verify_text</span>.</div>
+          </div>
+          <div class="rounded-xl p-3 border border-emerald-500/35 bg-emerald-500/10">
+            <div class="font-bold text-emerald-300">6. Finite Math &amp; Size Caps</div>
+            <div class="text-slate-300 mt-1">Rejects <span class="mono">Infinity</span>/<span class="mono">NaN</span>; enforces 100k string &amp; 500k output limits.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass rounded-2xl p-4 sm:p-5">
+        <div class="flex items-center justify-between flex-wrap gap-2 mb-3">
+          <h2 class="text-sm font-bold text-white">RFC-0.2 Genesis Upgrade · Priority Order</h2>
+          <span class="badge bg-sky-500/15 text-sky-300 border border-sky-500/30">correctness &amp; safety → clarity → speed → ecosystem</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+          <div class="rounded-xl p-3 bg-[#0a101b] border border-[#223047]">
+            <div class="font-bold text-white">Types · Effects · Capabilities</div>
+            <div class="text-slate-400 mt-1">Types answer <em>what value</em>; effects answer <em>what it can do</em>; capabilities answer <em>what authority is granted</em>.</div>
+          </div>
+          <div class="rounded-xl p-3 bg-[#0a101b] border border-[#223047]">
+            <div class="font-bold text-white">AI-Native Ecosystem</div>
+            <div class="text-slate-400 mt-1">Typed tensors, model checksums/provenance, deterministic compiler remains authoritative.</div>
+          </div>
+          <div class="rounded-xl p-3 bg-[#0a101b] border border-[#223047]">
+            <div class="font-bold text-white">Quantum Research Track</div>
+            <div class="text-slate-400 mt-1">Simulator-first CPU circuit APIs &amp; provider adapters — zero unverified quantum speedup claims.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass rounded-2xl p-4 sm:p-5">
+        <h2 class="text-sm font-bold text-white mb-3">Stages 0–8 Exit-Gate Roadmap (RFC-0.2)</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+          <div class="rounded-xl p-2.5 border border-emerald-500/35 bg-emerald-500/10"><b class="text-emerald-300">0 · RFC-0.2</b> — Spec, threat model, open decisions.</div>
+          <div class="rounded-xl p-2.5 border border-sky-500/35 bg-sky-500/10"><b class="text-sky-300">1 · Frontend + VM</b> — Core syntax &amp; browser demonstrator.</div>
+          <div class="rounded-xl p-2.5 border border-[#223047] bg-[#0a101b]"><b class="text-slate-200">2 · Static Safety</b> — Types, ownership, effects, typed IR.</div>
+          <div class="rounded-xl p-2.5 border border-[#223047] bg-[#0a101b]"><b class="text-slate-200">3 · Native AOT</b> — Cranelift vs LLVM measured benchmarks.</div>
+          <div class="rounded-xl p-2.5 border border-[#223047] bg-[#0a101b]"><b class="text-slate-200">4 · Toolchain</b> — Stdlib, formatter, LSP, pkg manager.</div>
+          <div class="rounded-xl p-2.5 border border-[#223047] bg-[#0a101b]"><b class="text-slate-200">5 · Performance</b> — PGO, SIMD, escape analysis, opt-in JIT.</div>
+          <div class="rounded-xl p-2.5 border border-[#223047] bg-[#0a101b]"><b class="text-slate-200">6 · AI Ecosystem</b> — Typed tensors &amp; verified model adapters.</div>
+          <div class="rounded-xl p-2.5 border border-[#223047] bg-[#0a101b]"><b class="text-slate-200">7 · Quantum Track</b> — Simulator conformance &amp; hybrid APIs.</div>
+          <div class="rounded-xl p-2.5 border border-[#223047] bg-[#0a101b]"><b class="text-slate-200">8 · Security + RC</b> — Signed packages, fuzzing, external review.</div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="mt-5 text-center text-[11px] text-slate-500">
+      Built for <span class="text-slate-300 font-semibold">Aatif</span> (<span class="mono">@aatif-hash</span>) · Ak786 v0.6 Genesis Compiler Studio · RFC-0.2 Draft Prototype
+    </footer>
+  </div>
+
+  <div id="toast" class="toast bg-slate-900 border border-slate-600 text-white text-xs font-medium px-4 py-2 rounded-full shadow-xl"></div>
+
+  <script>
+    'use strict';
+
+    const PRESETS = {
+      hello: {
+        name: 'hello.ak',
+        code: `// Ak786 v0.6 Genesis — RFC-0.2 prototype
+budget 120
+let owner = "Aatif"
+let scores = [91, 95, 99]
+let total = 12 * 4 + 2
+
+if total >= 50 {
+  say "PASS: " + owner + " (\\"Ak786 v0.6\\")"
+} else {
+  say "LOW SCORE"
+}
+say "Top score = " + scores[2] + " | URL = https://aatif-hash.github.io/"
+must total == 50`
+      },
+      contextSafe: {
+        name: 'context_validators.ak',
+        code: `// Context-aware sanitization replaces universal verify()
+allow [db, net, fs]
+budget 100
+
+untrusted raw_col = "sensor_batch_42"
+untrusted raw_url = "https://api.example.com/v1/telemetry"
+untrusted raw_note = "Status OK 2026"
+
+let col = verify_sql_ident(raw_col)
+let url = verify_url(raw_url)
+let note = verify_text(raw_note)
+
+db.query(col)
+net.fetch(url)
+fs.write(note)
+say "All context-validated sinks passed cleanly!"`
+      },
+      branchBypass: {
+        name: 'branch_taint_catch.ak',
+        code: `// v0.3 BUG #1 NOW FIXED: if false cannot launder taint!
+allow [db]
+budget 60
+
+untrusted u = "DROP TABLE users"
+let q = u
+if false {
+  q = "safe_literal"
+}
+// Merged state still sees q may be tainted!
+db.query(q)`
+      },
+      loopBypass: {
+        name: 'loop_fixed_point.ak',
+        code: `// v0.3 BUG #2 NOW FIXED: repeat uses fixed-point taint analysis!
+allow [db]
+budget 60
+
+untrusted u = "DROP TABLE users"
+let q = "initial_safe"
+repeat 2 {
+  db.query(q)
+  q = u
+}`
+      },
+      scopeUnknown: {
+        name: 'scope_and_allowlist.ak',
+        code: `// v0.3 BUGS #3 & #4 NOW FIXED:
+budget 40
+
+if true {
+  let inner_secret = 42
+  say "Inside block: " + inner_secret
+}
+
+// Block-scoped variable caught pre-run:
+say inner_secret
+
+// Unknown host call rejected pre-run:
+foo.bar("hello")`
+      },
+      bugs: {
+        name: 'bug_catcher.ak',
+        code: `// Pre-run static proofs + weak verify() warning
+allow [db]
+budget 50
+
+let x = 10
+let y = 0
+let bad = x / y
+
+let nums = [10, 20, 30]
+say "Out of bounds: " + nums[5]
+
+untrusted raw = "user_input"
+let weak = verify(raw)
+db.query(weak)`
+      }
+    };
+
+    const LEGACY_SAMPLES = {
+      python: `import os, pickle, sqlite3
+
+user_id = input("id: ")
+conn.execute("SELECT * FROM users WHERE id = " + user_id)
+os.system("ping " + user_id)
+data = pickle.loads(raw_bytes)
+result = eval(user_expr)`,
+      cpp: `#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+void handle(const char *user) {
+    char buf[32];
+    strcpy(buf, user);
+    sprintf(buf, "ok:%s", user);
+    gets(buf);
+    system(buf);
+    int *p = (int*)malloc(sizeof(int) * 16);
+}`,
+      java: `String q = "SELECT * FROM accounts WHERE id=" + id;
+Statement st = conn.createStatement();
+st.executeQuery(q);
+Runtime.getRuntime().exec(cmd);`,
+      js: `const userHtml = location.hash.slice(1);
+document.querySelector("#result").innerHTML = userHtml;
+const parsed = eval("(" + payload + ")");
+localStorage.setItem("token", rawToken);`
+    };
+
+    const KEYWORDS = new Set([
+      'allow', 'budget', 'let', 'untrusted', 'must', 'say', 'print',
+      'if', 'else', 'repeat', 'or', 'and', 'not', 'true', 'false', 'null',
+      'verify', 'verify_sql_ident', 'verify_url', 'verify_text', 'verify_path'
+    ]);
+    const ALLOWED_URL_HOSTS = new Set(['api.example.com', 'aatif-hash.github.io', 'example.com']);
+    const KNOWN_CAPS = new Set(['net', 'fs', 'ai', 'db', 'shell']);
+    const ALLOWED_CALLS = {
+      'db.query':    { cap: 'db',    minArgs: 1, requiredCtx: 'sql' },
+      'shell.exec':  { cap: 'shell', minArgs: 1, requiredCtx: 'shell' },
+      'net.fetch':   { cap: 'net',   minArgs: 1, requiredCtx: 'url' },
+      'fs.read':     { cap: 'fs',    minArgs: 1, requiredCtx: 'path' },
+      'fs.write':    { cap: 'fs',    minArgs: 1, requiredCtx: 'text' },
+      'ai.load':     { cap: 'ai',    minArgs: 1, requiredCtx: null }
+    };
+    const VALIDATOR_CTX = {
+      verify_sql_ident: 'sql',
+      verify_url: 'url',
+      verify_text: 'text',
+      verify_path: 'path',
+      verify: null // intentionally preserves all taint!
+    };
+    const ALL_TAINT_CTX = ['sql', 'url', 'text', 'shell', 'path'];
+
+    const $ = id => document.getElementById(id);
+    const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+    let showAllTokens = false;
+    let lastTokens = [];
+    let lastTemplate = '';
+
+    function showToast(msg) {
+      const t = $('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => t.classList.remove('show'), 2000);
+    }
+
+    function syncGutter() {
+      const ed = $('codeEditor');
+      const ln = $('lineNums');
+      const count = ed.value.split('\n').length;
+      let s = '';
+      for (let i = 1; i <= count; i++) s += i + (i < count ? '\n' : '');
+      ln.textContent = s;
+      const digits = Math.max(2, String(count).length);
+      ln.style.width = (digits * 8 + 20) + 'px';
+      ln.scrollTop = ed.scrollTop;
+    }
+
+    function mkErr(rule, message, line, col) {
+      const e = new Error(message);
+      e.rule = rule; e.line = line || 1; e.col = col || 1;
+      return e;
+    }
+
+    // 1. Single-pass escape-aware Lexer
+    function lex(src) {
+      const tokens = [];
+      let i = 0, line = 1, col = 1;
+      const push = (type, value, l, c) => tokens.push({ type, value, line: l, col: c });
+
+      while (i < src.length) {
+        const ch = src[i], l = line, c = col;
+        if (ch === ' ' || ch === '\t' || ch === '\r') { i++; col++; continue; }
+        if (ch === '\n') { i++; line++; col = 1; continue; }
+        if (ch === '/' && src[i + 1] === '/') { while (i < src.length && src[i] !== '\n') { i++; col++; } continue; }
+        if (ch === '#') { while (i < src.length && src[i] !== '\n') { i++; col++; } continue; }
+
+        if (ch === '"' || ch === "'") {
+          const quote = ch; i++; col++;
+          let val = '', closed = false;
+          while (i < src.length) {
+            const s = src[i];
+            if (s === '\n') throw mkErr('AK-LEX', 'Unterminated string literal', l, c);
+            if (s === '\\' && i + 1 < src.length) {
+              const next = src[i + 1];
+              val += next === 'n' ? '\n' : next === 't' ? '\t' : next === 'r' ? '\r' : next;
+              i += 2; col += 2; continue;
+            }
+            if (s === quote) { i++; col++; closed = true; break; }
+            val += s; i++; col++;
+          }
+          if (!closed) throw mkErr('AK-LEX', 'Unterminated string literal', l, c);
+          push('STRING', val, l, c); continue;
+        }
+
+        if (ch >= '0' && ch <= '9') {
+          let numStr = '';
+          while (i < src.length && /[0-9.]/.test(src[i])) { numStr += src[i++]; col++; }
+          if ((src[i] === 'e' || src[i] === 'E') && /[0-9+-]/.test(src[i + 1] || '')) {
+            numStr += src[i++]; col++;
+            if (src[i] === '+' || src[i] === '-') { numStr += src[i++]; col++; }
+            while (i < src.length && /[0-9]/.test(src[i])) { numStr += src[i++]; col++; }
+          }
+          if (src[i] === 'd') { i++; col++; }
+          const n = Number(numStr);
+          if (!Number.isFinite(n)) throw mkErr('AK-LEX', `Invalid number '${numStr}'`, l, c);
+          push('NUMBER', n, l, c); continue;
+        }
+
+        if (/[A-Za-z_]/.test(ch)) {
+          let id = '';
+          while (i < src.length && /[A-Za-z0-9_]/.test(src[i])) { id += src[i++]; col++; }
+          push(KEYWORDS.has(id) ? 'KW' : 'IDENT', id, l, c); continue;
+        }
+
+        const two = src.slice(i, i + 2);
+        if (['==', '!=', '<=', '>=', '&&', '||'].includes(two)) {
+          push('OP', two, l, c); i += 2; col += 2; continue;
+        }
+        if ('+-*/%=<>!'.includes(ch)) { push('OP', ch, l, c); i++; col++; continue; }
+        if ('()[]{},.:'.includes(ch)) { push('PUNCT', ch, l, c); i++; col++; continue; }
+        throw mkErr('AK-LEX', `Unexpected character '${ch}'`, l, c);
+      }
+      push('EOF', 'EOF', line, col);
+      return tokens;
+    }
+
+    // 2. Pratt Parser
+    class Parser {
+      constructor(tokens) { this.tokens = tokens; this.pos = 0; }
+      peek() { return this.tokens[this.pos] || this.tokens[this.tokens.length - 1]; }
+      advance() { return this.tokens[this.pos++]; }
+      match(val) { if (this.peek().value === val) { this.pos++; return true; } return false; }
+      expect(val) {
+        const t = this.peek();
+        if (t.value !== val) throw mkErr('AK-PARSE', `Expected '${val}', found '${t.value}'`, t.line, t.col);
+        return this.advance();
+      }
+      expectType(type) {
+        const t = this.peek();
+        if (t.type !== type) throw mkErr('AK-PARSE', `Expected ${type}, found '${t.value}'`, t.line, t.col);
+        return this.advance();
+      }
+      parseProgram() {
+        const body = [];
+        while (this.peek().type !== 'EOF') body.push(this.parseStmt());
+        return body;
+      }
+      parseBlock() {
+        this.expect('{');
+        const stmts = [];
+        while (this.peek().value !== '}' && this.peek().type !== 'EOF') stmts.push(this.parseStmt());
+        this.expect('}');
+        return stmts;
+      }
+      parseStmt() {
+        const t = this.peek();
+        if (this.match('budget')) return { k: 'Budget', limit: this.expectType('NUMBER').value, line: t.line };
+        if (this.match('allow')) {
+          this.expect('[');
+          const caps = [];
+          while (this.peek().value !== ']' && this.peek().type !== 'EOF') {
+            caps.push(this.expectType('IDENT').value);
+            if (!this.match(',')) break;
+          }
+          this.expect(']');
+          return { k: 'Allow', caps, line: t.line };
+        }
+        if (this.match('let') || this.match('untrusted')) {
+          const untrusted = this.tokens[this.pos - 1].value === 'untrusted';
+          const name = this.expectType('IDENT').value;
+          const typeAnn = this.match(':') ? this.expectType('IDENT').value : null;
+          this.expect('=');
+          return { k: 'Decl', name, untrusted, typeAnn, expr: this.parseExpr(), line: t.line };
+        }
+        if (this.match('must')) return { k: 'Must', expr: this.parseExpr(), line: t.line };
+        if (this.match('say') || this.match('print')) return { k: 'Say', expr: this.parseExpr(), line: t.line };
+        if (this.match('if')) {
+          const cond = this.parseExpr();
+          const thenBody = this.parseBlock();
+          let elseBody = [];
+          if (this.match('else')) elseBody = this.peek().value === 'if' ? [this.parseStmt()] : this.parseBlock();
+          return { k: 'If', cond, thenBody, elseBody, line: t.line };
+        }
+        if (this.match('repeat')) {
+          const count = this.parseExpr();
+          const body = this.parseBlock();
+          return { k: 'Repeat', count, body, line: t.line };
+        }
+        if (t.type === 'IDENT') {
+          const name = this.advance().value;
+          if (this.match('=')) return { k: 'Assign', name, expr: this.parseExpr(), line: t.line };
+          if (this.match('.')) {
+            const method = this.expectType('IDENT').value;
+            this.expect('(');
+            const args = [];
+            if (this.peek().value !== ')') {
+              args.push(this.parseExpr());
+              while (this.match(',')) args.push(this.parseExpr());
+            }
+            this.expect(')');
+            return { k: 'Call', name: `${name}.${method}`, args, line: t.line };
+          }
+          throw mkErr('AK-PARSE', `Expected '=' or '.' after '${name}'`, t.line, t.col);
+        }
+        throw mkErr('AK-PARSE', `Unexpected statement start '${t.value}'`, t.line, t.col);
+      }
+      parseExpr(minPrec = 0) {
+        let left = this.parseUnary();
+        const precTable = { or: 1, '||': 1, and: 2, '&&': 2, '==': 3, '!=': 3, '<': 4, '>': 4, '<=': 4, '>=': 4, '+': 5, '-': 5, '*': 6, '/': 6, '%': 6 };
+        while (true) {
+          const op = this.peek().value;
+          const prec = precTable[op] || 0;
+          if (prec <= minPrec) break;
+          const tok = this.advance();
+          left = { k: 'Bin', op, left, right: this.parseExpr(prec), line: tok.line };
+        }
+        return left;
+      }
+      parseUnary() {
+        const t = this.peek();
+        if (t.value === '-' || t.value === '!' || t.value === 'not') {
+          this.advance();
+          return { k: 'Unary', op: t.value, right: this.parseUnary(), line: t.line };
+        }
+        let node = this.parsePrimary();
+        while (this.match('[')) {
+          const idx = this.parseExpr();
+          this.expect(']');
+          node = { k: 'Index', obj: node, idx, line: t.line };
+        }
+        return node;
+      }
+      parsePrimary() {
+        const t = this.peek();
+        if (t.type === 'NUMBER' || t.type === 'STRING') { this.advance(); return { k: 'Lit', v: t.value, line: t.line }; }
+        if (t.value === 'true' || t.value === 'false' || t.value === 'null') {
+          this.advance();
+          return { k: 'Lit', v: t.value === 'null' ? null : t.value === 'true', line: t.line };
+        }
+        if (Object.prototype.hasOwnProperty.call(VALIDATOR_CTX, t.value)) {
+          const fn = this.advance().value;
+          this.expect('(');
+          const arg = this.parseExpr();
+          this.expect(')');
+          return { k: 'Verify', fn, arg, line: t.line };
+        }
+        if (t.type === 'IDENT') { this.advance(); return { k: 'Name', name: t.value, line: t.line }; }
+        if (this.match('(')) { const e = this.parseExpr(); this.expect(')'); return e; }
+        if (this.match('[')) {
+          const items = [];
+          if (this.peek().value !== ']') {
+            items.push(this.parseExpr());
+            while (this.match(',')) items.push(this.parseExpr());
+          }
+          this.expect(']');
+          return { k: 'Array', items, line: t.line };
+        }
+        throw mkErr('AK-PARSE', `Expected expression, found '${t.value}'`, t.line, t.col);
+      }
+    }
+
+    function countAstNodes(node) {
+      if (!node || typeof node !== 'object') return 0;
+      if (Array.isArray(node)) return node.reduce((s, x) => s + countAstNodes(x), 0);
+      let c = 1;
+      for (const [k, v] of Object.entries(node)) if (k !== 'line' && v && typeof v === 'object') c += countAstNodes(v);
+      return c;
+    }
+
+    function valType(v) {
+      if (v === null) return 'null';
+      if (Array.isArray(v)) return 'array';
+      if (typeof v === 'number') return 'number';
+      if (typeof v === 'string') return 'string';
+      if (typeof v === 'boolean') return 'bool';
+      return 'unknown';
+    }
+
+    // Helpers for context-aware taint sets: Map<varName, Set<ctx>>
+    function cloneState(st) {
+      const syms = {};
+      for (const [k, v] of Object.entries(st.symbols)) {
+        syms[k] = { type: v.type, taint: new Set(v.taint), hasConst: v.hasConst, constVal: v.constVal, arrLen: v.arrLen, line: v.line };
+      }
+      return { symbols: syms, locals: new Set(st.locals) };
+    }
+
+    function setEqual(a, b) {
+      if (a.size !== b.size) return false;
+      for (const x of a) if (!b.has(x)) return false;
+      return true;
+    }
+
+    function unionInto(target, src) {
+      let changed = false;
+      for (const x of src) if (!target.has(x)) { target.add(x); changed = true; }
+      return changed;
+    }
+
+    function taintKey(state) {
+      return Object.keys(state.symbols).sort().map(k => k + ':' + [...state.symbols[k].taint].sort().join(',')).join('|');
+    }
+
+    // Only returns outer-scope symbols merged conservatively across two branches
+    function mergeBranchStates(base, sThen, sElse) {
+      const out = cloneState(base);
+      for (const name of Object.keys(base.symbols)) {
+        const a = (sThen.locals && sThen.locals.has(name)) ? base.symbols[name] : sThen.symbols[name];
+        const b = (sElse.locals && sElse.locals.has(name)) ? base.symbols[name] : sElse.symbols[name];
+        if (!a || !b) continue;
+        const mergedTaint = new Set([...a.taint, ...b.taint]);
+        const sameType = a.type === b.type ? a.type : 'unknown';
+        const sameConst = a.hasConst && b.hasConst && a.constVal === b.constVal;
+        out.symbols[name] = {
+          type: sameType,
+          taint: mergedTaint,
+          hasConst: sameConst,
+          constVal: sameConst ? a.constVal : undefined,
+          arrLen: a.arrLen === b.arrLen ? a.arrLen : undefined,
+          line: base.symbols[name].line
+        };
+      }
+      return out;
+    }
+
+    function constEval(node, st) {
+      if (node.k === 'Lit') return { ok: true, v: node.v };
+      if (node.k === 'Name') {
+        const sym = st.symbols[node.name];
+        return sym && sym.hasConst ? { ok: true, v: sym.constVal } : { ok: false };
+      }
+      if (node.k === 'Array') {
+        const vals = [];
+        for (const it of node.items) {
+          const r = constEval(it, st);
+          if (!r.ok) return { ok: false };
+          vals.push(r.v);
+        }
+        return { ok: true, v: vals };
+      }
+      if (node.k === 'Index') {
+        const a = constEval(node.obj, st), i = constEval(node.idx, st);
+        if (a.ok && i.ok && Array.isArray(a.v) && Number.isInteger(i.v) && i.v >= 0 && i.v < a.v.length) {
+          return { ok: true, v: a.v[i.v] };
+        }
+        return { ok: false };
+      }
+      if (node.k === 'Bin') {
+        const l = constEval(node.left, st);
+        if (!l.ok) return { ok: false };
+        if (node.op === 'or' || node.op === '||') {
+          if (!(l.v === null || l.v === undefined || l.v === '' || l.v === false)) return { ok: true, v: l.v };
+          return constEval(node.right, st);
+        }
+        if (node.op === 'and' || node.op === '&&') {
+          if (!l.v) return { ok: true, v: false };
+          const rv = constEval(node.right, st);
+          return rv.ok ? { ok: true, v: Boolean(rv.v) } : { ok: false };
+        }
+        const r = constEval(node.right, st);
+        if (!r.ok) return { ok: false };
+        if (node.op === '==') return { ok: true, v: l.v === r.v };
+        if (node.op === '!=') return { ok: true, v: l.v !== r.v };
+        if (node.op === '<') return { ok: true, v: l.v < r.v };
+        if (node.op === '>') return { ok: true, v: l.v > r.v };
+        if (node.op === '<=') return { ok: true, v: l.v <= r.v };
+        if (node.op === '>=') return { ok: true, v: l.v >= r.v };
+        if (node.op === '+' && (typeof l.v === 'string' || typeof r.v === 'string')) return { ok: true, v: String(l.v) + String(r.v) };
+        if (typeof l.v === 'number' && typeof r.v === 'number') {
+          if (node.op === '+') return { ok: true, v: l.v + r.v };
+          if (node.op === '-') return { ok: true, v: l.v - r.v };
+          if (node.op === '*') return { ok: true, v: l.v * r.v };
+          if (node.op === '/' && r.v !== 0) return { ok: true, v: l.v / r.v };
+          if (node.op === '%' && r.v !== 0) return { ok: true, v: l.v % r.v };
+        }
+      }
+      return { ok: false };
+    }
+
+    function exprTaintSet(node, st) {
+      if (!node || typeof node !== 'object') return new Set();
+      if (node.k === 'Lit') return new Set();
+      if (node.k === 'Name') {
+        const sym = st.symbols[node.name];
+        return sym ? new Set(sym.taint) : new Set();
+      }
+      if (node.k === 'Verify') {
+        const inner = exprTaintSet(node.arg, st);
+        const clearedCtx = VALIDATOR_CTX[node.fn];
+        if (clearedCtx) inner.delete(clearedCtx); // clears ONLY the validated context!
+        return inner;
+      }
+      if (node.k === 'Array') {
+        const s = new Set();
+        node.items.forEach(x => unionInto(s, exprTaintSet(x, st)));
+        return s;
+      }
+      if (node.k === 'Index') {
+        const s = exprTaintSet(node.obj, st);
+        unionInto(s, exprTaintSet(node.idx, st));
+        return s;
+      }
+      if (node.k === 'Unary') return exprTaintSet(node.right, st);
+      if (node.k === 'Bin') {
+        const s = exprTaintSet(node.left, st);
+        unionInto(s, exprTaintSet(node.right, st));
+        return s;
+      }
+      return new Set();
+    }
+
+    // 3. Static Analysis with Lexical Scopes, Conservative Branch Merge & Loop Fixed-Point
+    function analyze(ast) {
+      const diagnostics = [];
+      const hints = [];
+      const seenDiag = new Set();
+      const caps = new Set();
+      const ir = [];
+      let budget = 200;
+      let budgetSeen = false;
+
+      const addDiag = (severity, rule, line, msg) => {
+        const key = `${severity}|${rule}|${line}|${msg}`;
+        if (!seenDiag.has(key)) {
+          seenDiag.add(key);
+          diagnostics.push({ severity, rule, line, msg });
+        }
+      };
+      const err = (rule, line, msg) => addDiag('ERROR', rule, line, msg);
+      const warn = (rule, line, msg) => addDiag('WARNING', rule, line, msg);
+
+      function checkExpr(node, st, line, emit) {
+        if (node.k === 'Lit') return valType(node.v);
+        if (node.k === 'Verify') {
+          const argT = checkExpr(node.arg, st, line, emit);
+          if (emit && argT !== 'string' && argT !== 'unknown') {
+            err('AK-TYPE', line, `${node.fn}() expects a string argument (got ${argT}).`);
+          }
+          if (emit && node.fn === 'verify') {
+            warn('AK-VERIFY-WEAK', line, 'Generic verify() preserves taint. Use verify_sql_ident(), verify_url(), verify_text(), or verify_path().');
+          }
+          return 'string';
+        }
+        if (node.k === 'Array') { node.items.forEach(x => checkExpr(x, st, line, emit)); return 'array'; }
+        if (node.k === 'Name') {
+          if (!Object.prototype.hasOwnProperty.call(st.symbols, node.name)) {
+            if (emit) err('AK-NAME', line, `Undefined identifier '${node.name}' (not in scope).`);
+            return 'unknown';
+          }
+          return st.symbols[node.name].type;
+        }
+        if (node.k === 'Index') {
+          const ot = checkExpr(node.obj, st, line, emit);
+          const it = checkExpr(node.idx, st, line, emit);
+          if (emit && ot !== 'array' && ot !== 'unknown') err('AK-TYPE', line, 'Indexing requires an array.');
+          if (emit && it !== 'number' && it !== 'unknown') err('AK-TYPE', line, 'Array index must be a number.');
+          if (emit && node.obj.k === 'Name' && st.symbols[node.obj.name]?.arrLen !== undefined) {
+            const iv = constEval(node.idx, st);
+            const len = st.symbols[node.obj.name].arrLen;
+            if (iv.ok && (!Number.isInteger(iv.v) || iv.v < 0 || iv.v >= len)) {
+              err('AK-BOUNDS', line, `Index ${iv.v} out of bounds for '${node.obj.name}' (len ${len}).`);
+            }
+          }
+          return 'unknown';
+        }
+        if (node.k === 'Unary') {
+          const rt = checkExpr(node.right, st, line, emit);
+          if (emit && node.op === '-' && rt !== 'number' && rt !== 'unknown') err('AK-TYPE', line, "Unary '-' expects a number.");
+          return node.op === '-' ? 'number' : 'bool';
+        }
+        if (node.k === 'Bin') {
+          const lt = checkExpr(node.left, st, line, emit);
+          const rt = checkExpr(node.right, st, line, emit);
+          if (emit && (node.op === '/' || node.op === '%')) {
+            const rv = constEval(node.right, st);
+            if (rv.ok && rv.v === 0) err('AK-DIV0', line, 'Division or modulo by zero caught pre-run.');
+          }
+          if (node.op === 'or' || node.op === '||') return lt === 'null' ? rt : (lt === rt ? lt : 'unknown');
+          if (node.op === 'and' || node.op === '&&' || ['==', '!=', '<', '>', '<=', '>='].includes(node.op)) return 'bool';
+          if (node.op === '+' && (lt === 'string' || rt === 'string')) return 'string';
+          if (emit && ((lt !== 'number' && lt !== 'unknown') || (rt !== 'number' && rt !== 'unknown'))) {
+            err('AK-TYPE', line, `Operator '${node.op}' requires numeric operands (got ${lt}, ${rt}).`);
+          }
+          return 'number';
+        }
+        return 'unknown';
+      }
+
+      function checkBlock(stmts, incoming, isRoot, emitIr, emitDiag) {
+        let st = cloneState(incoming);
+        st.locals = new Set();
+
+        for (const s of stmts) {
+          if (s.k === 'Budget') {
+            if (!isRoot) {
+              if (emitDiag) err('AK-TOPLEVEL-ONLY', s.line, 'budget declaration is only allowed at top level.');
+              continue;
+            }
+            if (emitDiag && budgetSeen) warn('AK-BUDGET-DUP', s.line, `Duplicate budget declaration; overriding with ${s.limit}.`);
+            if (!Number.isInteger(s.limit) || s.limit < 1 || s.limit > 100000) {
+              if (emitDiag) err('AK-BUDGET', s.line, 'Budget must be an integer between 1 and 100000.');
+            } else {
+              budget = s.limit; budgetSeen = true;
+            }
+            if (emitIr) ir.push(`budget ${budget}`);
+          } else if (s.k === 'Allow') {
+            if (!isRoot) {
+              if (emitDiag) err('AK-TOPLEVEL-ONLY', s.line, 'allow [...] manifest is only allowed at top level.');
+              continue;
+            }
+            s.caps.forEach(c => {
+              if (emitDiag && !KNOWN_CAPS.has(c)) warn('AK-CAP-UNKNOWN', s.line, `Unknown capability '${c}'.`);
+              caps.add(c);
+            });
+            if (emitIr) ir.push(`cap.allow [${s.caps.join(', ')}]`);
+          } else if (s.k === 'Decl') {
+            if (emitDiag && st.locals.has(s.name)) {
+              err('AK-REDECL', s.line, `'${s.name}' is already declared in this scope.`);
+            }
+            const inferred = checkExpr(s.expr, st, s.line, emitDiag);
+            const tSet = s.untrusted ? new Set(ALL_TAINT_CTX) : exprTaintSet(s.expr, st);
+            const cv = constEval(s.expr, st);
+            st.symbols[s.name] = {
+              type: s.typeAnn || inferred,
+              taint: tSet,
+              hasConst: cv.ok,
+              constVal: cv.ok ? cv.v : undefined,
+              arrLen: cv.ok && Array.isArray(cv.v) ? cv.v.length : undefined,
+              line: s.line
+            };
+            st.locals.add(s.name);
+            if (emitIr) ir.push(`${tSet.size ? 'tainted' : 'let'} ${s.name}: ${st.symbols[s.name].type}`);
+          } else if (s.k === 'Assign') {
+            if (!Object.prototype.hasOwnProperty.call(st.symbols, s.name)) {
+              if (emitDiag) err('AK-NAME', s.line, `Cannot assign to undeclared variable '${s.name}'.`);
+              continue;
+            }
+            const rt = checkExpr(s.expr, st, s.line, emitDiag);
+            const sym = st.symbols[s.name];
+            if (emitDiag && sym.type !== 'unknown' && rt !== 'unknown' && sym.type !== rt) {
+              err('AK-TYPE', s.line, `Type mismatch: '${s.name}' is ${sym.type}, got ${rt}.`);
+            }
+            const tSet = exprTaintSet(s.expr, st);
+            const cv = constEval(s.expr, st);
+            sym.taint = tSet;
+            sym.hasConst = cv.ok;
+            sym.constVal = cv.ok ? cv.v : undefined;
+            if (cv.ok && Array.isArray(cv.v)) sym.arrLen = cv.v.length;
+            if (emitIr) ir.push(`store ${s.name}`);
+          } else if (s.k === 'Must') {
+            const mt = checkExpr(s.expr, st, s.line, emitDiag);
+            if (emitDiag && mt !== 'bool' && mt !== 'unknown') err('AK-TYPE', s.line, 'must expects a boolean condition.');
+            if (emitDiag && isRoot) {
+              const cv = constEval(s.expr, st);
+              if (cv.ok && !cv.v) err('AK-MUST', s.line, 'Pre-run invariant failed before execution.');
+            }
+            if (emitIr) ir.push('assert.must <cond>');
+          } else if (s.k === 'Say') {
+            checkExpr(s.expr, st, s.line, emitDiag);
+            if (emitDiag && exprTaintSet(s.expr, st).has('text')) {
+              warn('AK-TAINT-OUT', s.line, 'Unvalidated tainted value flows into output (say). Consider verify_text().');
+            }
+            if (emitIr) ir.push('io.say <expr>');
+          } else if (s.k === 'If') {
+            const ct = checkExpr(s.cond, st, s.line, emitDiag);
+            if (emitDiag && ct !== 'bool' && ct !== 'unknown') err('AK-TYPE', s.line, 'if condition must be boolean.');
+            if (emitIr) ir.push('branch.if <cond>');
+            const thenOut = checkBlock(s.thenBody, st, false, emitIr, emitDiag);
+            if (emitIr && s.elseBody.length) ir.push('branch.else');
+            const elseOut = s.elseBody.length ? checkBlock(s.elseBody, st, false, emitIr, emitDiag) : cloneState(st);
+            if (emitIr) ir.push('branch.end');
+            // Conservative merge: keep only outer variables; union taint across BOTH branches!
+            st = mergeBranchStates(st, thenOut, elseOut);
+          } else if (s.k === 'Repeat') {
+            const ct = checkExpr(s.count, st, s.line, emitDiag);
+            if (emitDiag && ct !== 'number' && ct !== 'unknown') err('AK-TYPE', s.line, 'repeat count must be a number.');
+            const cv = constEval(s.count, st);
+            if (emitDiag && cv.ok && (!Number.isInteger(cv.v) || cv.v < 0)) {
+              err('AK-RANGE', s.line, `repeat count must be a non-negative integer (got ${cv.v}).`);
+            } else if (emitDiag && cv.ok && cv.v > budget) {
+              warn('AK-BUDGET-RISK', s.line, `repeat count (${cv.v}) exceeds step budget (${budget}).`);
+            }
+            if (emitIr) ir.push('loop.begin <count>');
+
+            // Fixed-point taint iteration so iteration 2+ leaks are ALWAYS caught!
+            const loopState = cloneState(st);
+            for (const k of Object.keys(loopState.symbols)) {
+              loopState.symbols[k].hasConst = false; // values can mutate across iterations
+            }
+            // True monotonic fixed-point: runs until no outer variable gains new taint (handles chains of any length!)
+            for (;;) {
+              const before = taintKey(loopState);
+              const bodyOut = checkBlock(s.body, loopState, false, false, false);
+              for (const k of Object.keys(loopState.symbols)) {
+                if (bodyOut.locals && bodyOut.locals.has(k)) continue; // skip block-local shadow!
+                if (bodyOut.symbols[k]) unionInto(loopState.symbols[k].taint, bodyOut.symbols[k].taint);
+              }
+              const after = taintKey(loopState);
+              if (after === before) break;
+            }
+            // Final pass emits IR & diagnostics with converged loop taint state
+            checkBlock(s.body, loopState, false, emitIr, emitDiag);
+            if (emitIr) ir.push('loop.end');
+            st = mergeBranchStates(st, loopState, loopState);
+          } else if (s.k === 'Call') {
+            const spec = ALLOWED_CALLS[s.name];
+            if (!spec) {
+              if (emitDiag) err('AK-UNKNOWN-CALL', s.line, `Unknown host call '${s.name}()'. Not in Ak786 allowlist.`);
+              s.args.forEach(a => checkExpr(a, st, s.line, emitDiag));
+              continue;
+            }
+            if (emitDiag && !caps.has(spec.cap)) {
+              err(`AK-CAP-${spec.cap.toUpperCase()}`, s.line, `'${s.name}()' requires capability: allow [${spec.cap}]`);
+            }
+            if (emitDiag && s.args.length < spec.minArgs) {
+              err('AK-ARGS', s.line, `'${s.name}()' requires at least ${spec.minArgs} argument(s).`);
+            }
+            s.args.forEach(a => checkExpr(a, st, s.line, emitDiag));
+            if (emitDiag && spec.requiredCtx) {
+              const bad = s.args.some(a => exprTaintSet(a, st).has(spec.requiredCtx));
+              if (bad) {
+                const suggestion = spec.requiredCtx === 'sql' ? 'verify_sql_ident()'
+                  : spec.requiredCtx === 'url' ? 'verify_url()'
+                  : spec.requiredCtx === 'text' ? 'verify_text()'
+                  : spec.requiredCtx === 'path' ? 'verify_path()'
+                  : 'a context-specific validator';
+                err('AK-TAINT', s.line, `Unvalidated '${spec.requiredCtx}' taint reaches ${s.name}(). Use ${suggestion}.`);
+              }
+            }
+            if (emitIr) ir.push(`cap.call ${s.name} (${s.args.length} arg)`);
+          }
+        }
+        return st;
+      }
+
+      const initState = { symbols: {}, locals: new Set() };
+      const finalState = checkBlock(ast, initState, true, true, true);
+
+      const taintedList = Object.entries(finalState.symbols)
+        .filter(([, v]) => v.taint.size > 0)
+        .map(([k, v]) => `${k} [${[...v.taint].join(', ')}]`);
+
+      if (taintedList.length) hints.push(`Active tainted symbols after CFG merge: ${taintedList.join('; ')}`);
+      if (caps.size) hints.push(`Declared capabilities: allow [${[...caps].join(', ')}]`);
+      if (diagnostics.filter(d => d.severity === 'ERROR').length === 0) {
+        hints.push('Layer 1 static safety passed (lexical scopes + branch merge + loop fixed-point).');
+      }
+
+      return { diagnostics, hints, symbols: finalState.symbols, taintedList, caps: [...caps], budget, ir };
+    }
+
+    // 4. Safe Lexical-Scoped AST VM Executor
+    function execute(ast, budget) {
+      const scopes = [Object.create(null)];
+      const out = [];
+      let totalOutLen = 0;
+      let steps = 0;
+
+      const curScope = () => scopes[scopes.length - 1];
+      function lookupScope(name) {
+        for (let i = scopes.length - 1; i >= 0; i--) {
+          if (Object.prototype.hasOwnProperty.call(scopes[i], name)) return scopes[i];
+        }
+        return null;
+      }
+      function tick() {
+        if (++steps > budget) throw mkErr('AK-BUDGET', `Step budget exceeded (${steps}/${budget}). Halted safely.`);
+      }
+
+      function applyValidator(fn, val, line) {
+        const s = val === null || val === undefined ? '' : String(val).trim();
+        if (fn === 'verify') return s;
+        if (fn === 'verify_sql_ident') {
+          if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(s)) throw mkErr('AK-VALIDATE', `verify_sql_ident rejected unsafe value '${s}'`, line);
+          return s;
+        }
+        if (fn === 'verify_url') {
+          let parsed;
+          try { parsed = new URL(s); } catch { throw mkErr('AK-VALIDATE', `verify_url invalid URL '${s}'`, line); }
+          if (parsed.protocol !== 'https:' || parsed.username || parsed.password) {
+            throw mkErr('AK-VALIDATE', `verify_url requires credential-free https:// URL`, line);
+          }
+          const host = parsed.hostname.toLowerCase();
+          if (!ALLOWED_URL_HOSTS.has(host)) {
+            throw mkErr('AK-VALIDATE', `verify_url blocked disallowed host '${host}' (allowlist: ${[...ALLOWED_URL_HOSTS].join(', ')})`, line);
+          }
+          return parsed.href;
+        }
+        if (fn === 'verify_path') {
+          if (!s || s.startsWith('/') || s.includes('\\') || s.split('/').includes('..') || !/^[A-Za-z0-9._\-\/]+$/.test(s)) {
+            throw mkErr('AK-VALIDATE', `verify_path rejected unsafe path '${s}'`, line);
+          }
+          return s;
+        }
+        if (fn === 'verify_text') {
+          if (!/^[A-Za-z0-9 .,_\-:!?\/]*$/.test(s)) throw mkErr('AK-VALIDATE', `verify_text rejected disallowed characters`, line);
+          return s;
+        }
+        return s;
+      }
+
+      function evalNode(n) {
+        if (n.k === 'Lit') return n.v;
+        if (n.k === 'Verify') return applyValidator(n.fn, evalNode(n.arg), n.line);
+        if (n.k === 'Array') return n.items.map(evalNode);
+        if (n.k === 'Name') {
+          const sc = lookupScope(n.name);
+          if (!sc) throw mkErr('AK-NAME', `Undefined variable '${n.name}'`, n.line);
+          return sc[n.name];
+        }
+        if (n.k === 'Index') {
+          const arr = evalNode(n.obj), idx = evalNode(n.idx);
+          if (!Array.isArray(arr) || !Number.isInteger(idx) || idx < 0 || idx >= arr.length) {
+            throw mkErr('AK-BOUNDS', `Index ${idx} out of bounds (len ${Array.isArray(arr) ? arr.length : '?'})`, n.line);
+          }
+          return arr[idx];
+        }
+        if (n.k === 'Unary') {
+          const v = evalNode(n.right);
+          if (n.op === '-') {
+            const num = -Number(v);
+            if (!Number.isFinite(num)) throw mkErr('AK-NONFINITE', 'Non-finite unary result', n.line);
+            return num;
+          }
+          return !v;
+        }
+        if (n.k === 'Bin') {
+          const a = evalNode(n.left);
+          if (n.op === 'or' || n.op === '||') return (a === null || a === undefined || a === '' || a === false) ? evalNode(n.right) : a;
+          if (n.op === 'and' || n.op === '&&') return a ? Boolean(evalNode(n.right)) : false;
+          const b = evalNode(n.right);
+          if (n.op === '==') return a === b;
+          if (n.op === '!=') return a !== b;
+          if (n.op === '<') return a < b;
+          if (n.op === '>') return a > b;
+          if (n.op === '<=') return a <= b;
+          if (n.op === '>=') return a >= b;
+          if (n.op === '+' && (typeof a === 'string' || typeof b === 'string')) {
+            const joined = String(a) + String(b);
+            if (joined.length > 100000) throw mkErr('AK-STRING-LIMIT', 'String exceeds 100,000 char VM limit', n.line);
+            return joined;
+          }
+          if (typeof a !== 'number' || typeof b !== 'number') throw mkErr('AK-TYPE', `Operator '${n.op}' needs numbers`, n.line);
+          let res;
+          if (n.op === '+') res = a + b;
+          else if (n.op === '-') res = a - b;
+          else if (n.op === '*') res = a * b;
+          else if (n.op === '/') { if (b === 0) throw mkErr('AK-DIV0', 'Division by zero', n.line); res = a / b; }
+          else if (n.op === '%') { if (b === 0) throw mkErr('AK-DIV0', 'Modulo by zero', n.line); res = a % b; }
+          if (!Number.isFinite(res)) throw mkErr('AK-NONFINITE', 'Non-finite numeric result', n.line);
+          return res;
+        }
+        return null;
+      }
+
+      function execBlock(stmts, pushNewScope) {
+        if (pushNewScope) scopes.push(Object.create(null));
+        try {
+          for (const s of stmts) {
+            tick();
+            if (s.k === 'Budget' || s.k === 'Allow') continue;
+            if (s.k === 'Decl') curScope()[s.name] = evalNode(s.expr);
+            else if (s.k === 'Assign') {
+              const sc = lookupScope(s.name);
+              if (!sc) throw mkErr('AK-NAME', `Undefined variable '${s.name}'`, s.line);
+              sc[s.name] = evalNode(s.expr);
+            } else if (s.k === 'Say') {
+              const txt = String(evalNode(s.expr));
+              if (txt.length > 100000 || totalOutLen + txt.length > 500000) {
+                throw mkErr('AK-OUTPUT-LIMIT', 'Output exceeds VM safety limit', s.line);
+              }
+              totalOutLen += txt.length;
+              out.push(txt);
+            } else if (s.k === 'Must') {
+              if (!evalNode(s.expr)) throw mkErr('AK-MUST', `Runtime invariant failed at line ${s.line}`, s.line);
+            } else if (s.k === 'If') {
+              if (evalNode(s.cond)) execBlock(s.thenBody, true);
+              else if (s.elseBody.length) execBlock(s.elseBody, true);
+            } else if (s.k === 'Repeat') {
+              const count = evalNode(s.count);
+              if (!Number.isInteger(count) || count < 0 || count > 100000) {
+                throw mkErr('AK-RANGE', `repeat requires integer 0..100000 (got ${count})`, s.line);
+              }
+              for (let i = 0; i < count; i++) execBlock(s.body, true);
+            } else if (s.k === 'Call') {
+              if (!ALLOWED_CALLS[s.name]) throw mkErr('AK-UNKNOWN-CALL', `Unknown host call '${s.name}()'`, s.line);
+              const vals = s.args.map(a => JSON.stringify(evalNode(a))).join(', ');
+              out.push(`[SIMULATED] ${s.name}(${vals})`);
+            }
+          }
+        } finally {
+          if (pushNewScope) scopes.pop();
+        }
+      }
+
+      execBlock(ast, false);
+      return { output: out.join('\n') || '(Finished with no output)', steps };
+    }
+
+    function renderTokens() {
+      const list = showAllTokens ? lastTokens : lastTokens.slice(0, 120);
+      $('tokenView').innerHTML = list.map(t => {
+        const cls = t.type === 'KW' ? 'text-red-300 border-red-500/30 bg-red-500/10'
+          : t.type === 'STRING' ? 'text-emerald-300 border-emerald-500/30 bg-emerald-500/10'
+          : t.type === 'NUMBER' ? 'text-amber-300 border-amber-500/30 bg-amber-500/10'
+          : t.type === 'OP' ? 'text-sky-300 border-sky-500/30 bg-sky-500/10'
+          : 'text-slate-300 border-slate-700 bg-slate-900';
+        return `<span class="px-1.5 py-0.5 rounded border ${cls}" title="Line ${t.line}, Col ${t.col}: ${t.type}">${esc(t.value)}</span>`;
+      }).join('') || '<span class="text-slate-500">No tokens</span>';
+
+      if (lastTokens.length > 120) {
+        $('toggleTokensBtn').classList.remove('hidden');
+        $('toggleTokensBtn').textContent = showAllTokens ? 'Show first 120' : `Show all (${lastTokens.length})`;
+        $('tokenTruncNotice').classList.toggle('hidden', showAllTokens);
+        $('tokenTruncNotice').textContent = `Showing first 120 of ${lastTokens.length} tokens.`;
+      } else {
+        $('toggleTokensBtn').classList.add('hidden');
+        $('tokenTruncNotice').classList.add('hidden');
+      }
+    }
+
+    function runPipeline(shouldRun) {
+      syncGutter();
+      const src = $('codeEditor').value;
+      const lineCount = src.split('\n').length;
+
+      try {
+        const tokens = lex(src);
+        lastTokens = tokens.filter(t => t.type !== 'EOF');
+        const ast = new Parser(tokens).parseProgram();
+        const res = analyze(ast);
+
+        const errors = res.diagnostics.filter(d => d.severity === 'ERROR');
+        const warnings = res.diagnostics.filter(d => d.severity === 'WARNING');
+
+        $('tokenCountMeta').textContent = `${lastTokens.length} tokens · ${lineCount} lines`;
+        $('mTokens').textContent = String(lastTokens.length);
+        $('mAst').textContent = String(countAstNodes(ast));
+        $('mVars').textContent = String(Object.keys(res.symbols).length);
+        $('mIr').textContent = String(res.ir.length);
+        $('statBudget').textContent = String(res.budget);
+        $('statCaps').textContent = res.caps.length ? res.caps.join(',') : 'none';
+
+        renderTokens();
+        $('irView').textContent = res.ir.map((x, i) => `${String(i).padStart(3, '0')}  ${x}`).join('\n') || '// empty IR';
+        $('astView').textContent = JSON.stringify(ast, null, 2);
+
+        $('diagCountBadge').textContent = `${errors.length} err · ${warnings.length} warn`;
+        $('diagCountBadge').className = errors.length
+          ? 'badge bg-red-500/15 text-red-300 border border-red-500/30'
+          : warnings.length
+            ? 'badge bg-amber-500/15 text-amber-300 border border-amber-500/30'
+            : 'badge bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+
+        $('diagPanel').innerHTML = res.diagnostics.length
+          ? res.diagnostics.map(d => {
+              const isErr = d.severity === 'ERROR';
+              return `<div class="rounded-xl p-2.5 border ${isErr ? 'bg-red-500/10 border-red-500/35' : 'bg-amber-500/10 border-amber-500/35'}">
+                <div class="flex items-center justify-between gap-2 mb-0.5">
+                  <span class="mono font-bold ${isErr ? 'text-red-300' : 'text-amber-300'}">${esc(d.rule)}</span>
+                  <span class="text-[10px] text-slate-300">Line ${d.line}</span>
+                </div>
+                <div class="text-slate-200">${esc(d.msg)}</div>
+              </div>`;
+            }).join('')
+          : `<div class="rounded-xl p-3 bg-emerald-500/10 border border-emerald-500/30 text-emerald-200">✓ 0 errors, 0 warnings — passed Layer 1 checks.</div>`;
+
+        $('liveStatusPill').className = errors.length
+          ? 'badge bg-red-500/15 text-red-300 border border-red-500/30'
+          : warnings.length
+            ? 'badge bg-amber-500/15 text-amber-300 border border-amber-500/30'
+            : 'badge bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+        $('liveStatusPill').textContent = errors.length ? `BLOCKED · ${errors.length} error(s)` : `PASS · ${warnings.length} warning(s)`;
+
+        $('secReport').innerHTML = `
+          <div class="rounded-xl p-3 bg-[#0a101b] border border-[#223047]"><span class="text-slate-400">Declared capabilities:</span> <span class="mono text-sky-300">${esc(res.caps.join(', ') || 'none')}</span></div>
+          <div class="rounded-xl p-3 bg-[#0a101b] border border-[#223047]"><span class="text-slate-400">Context-tainted symbols:</span> <span class="mono text-amber-300">${esc(res.taintedList.join('; ') || 'none')}</span></div>
+          <div class="rounded-xl p-3 bg-[#0a101b] border border-[#223047]"><span class="text-slate-400">Security diagnostics:</span> <span class="mono text-white">${res.diagnostics.filter(d => /CAP|TAINT|UNKNOWN-CALL|VERIFY/.test(d.rule)).length}</span></div>`;
+
+        $('aiHintsList').innerHTML = res.hints.map(h => `<div class="rounded-xl p-2.5 bg-[#0a101b] border border-[#223047] text-slate-300">• ${esc(h)}</div>`).join('');
+
+        if (!shouldRun) {
+          $('vmStateBadge').textContent = errors.length ? 'BLOCKED' : 'CHECKED';
+          $('vmStateBadge').className = errors.length ? 'badge bg-red-500/15 text-red-300 border border-red-500/30' : 'badge bg-sky-500/15 text-sky-300 border border-sky-500/30';
+          return;
+        }
+        if (errors.length > 0) {
+          $('vmStateBadge').textContent = 'HALTED PRE-RUN';
+          $('vmStateBadge').className = 'badge bg-red-500/15 text-red-300 border border-red-500/30';
+          $('statSteps').textContent = '0';
+          $('consoleOutput').className = 'mono text-xs p-3.5 m-0 bg-[#080d16] text-red-300 min-h-[135px] max-h-[220px] overflow-auto whitespace-pre-wrap';
+          $('consoleOutput').textContent = `Build halted by Ak786 Layer 1 Checker.\nFix ${errors.length} error(s) before running.`;
+          return;
+        }
+
+        try {
+          const runRes = execute(ast, res.budget);
+          $('statSteps').textContent = String(runRes.steps);
+          $('vmStateBadge').textContent = 'EXIT 0';
+          $('vmStateBadge').className = 'badge bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+          $('consoleOutput').className = 'mono text-xs p-3.5 m-0 bg-[#080d16] text-emerald-300 min-h-[135px] max-h-[220px] overflow-auto whitespace-pre-wrap';
+          $('consoleOutput').textContent = runRes.output;
+        } catch (rtErr) {
+          $('statSteps').textContent = '!';
+          $('vmStateBadge').textContent = 'RUNTIME ERROR';
+          $('vmStateBadge').className = 'badge bg-amber-500/15 text-amber-300 border border-amber-500/30';
+          $('consoleOutput').className = 'mono text-xs p-3.5 m-0 bg-[#080d16] text-amber-300 min-h-[135px] max-h-[220px] overflow-auto whitespace-pre-wrap';
+          $('consoleOutput').textContent = `[${rtErr.rule || 'AK-RUNTIME'}] ${rtErr.message}`;
+        }
+      } catch (parseErr) {
+        lastTokens = [];
+        renderTokens();
+        $('tokenCountMeta').textContent = `0 tokens · ${lineCount} lines`;
+        $('mTokens').textContent = '—';
+        $('mAst').textContent = '—';
+        $('mVars').textContent = '—';
+        $('mIr').textContent = '—';
+        $('statBudget').textContent = '—';
+        $('statCaps').textContent = '—';
+        $('statSteps').textContent = '0';
+        $('irView').textContent = '// parse error';
+        $('astView').textContent = '// parse error';
+        $('secReport').innerHTML = '<div class="text-slate-400">Fix parse error to inspect security report.</div>';
+        $('aiHintsList').innerHTML = '';
+        $('diagCountBadge').textContent = '1 err';
+        $('diagCountBadge').className = 'badge bg-red-500/15 text-red-300 border border-red-500/30';
+        $('diagPanel').innerHTML = `<div class="rounded-xl p-2.5 border bg-red-500/10 border-red-500/35">
+          <div class="flex items-center justify-between gap-2 mb-0.5">
+            <span class="mono font-bold text-red-300">${esc(parseErr.rule || 'AK-PARSE')}</span>
+            <span class="text-[10px] text-slate-300">Line ${parseErr.line || '?'}, Col ${parseErr.col || '?'}</span>
+          </div>
+          <div class="text-slate-200">${esc(parseErr.message)}</div>
+        </div>`;
+        $('liveStatusPill').className = 'badge bg-red-500/15 text-red-300 border border-red-500/30';
+        $('liveStatusPill').textContent = 'PARSE ERROR';
+        $('vmStateBadge').textContent = 'PARSE ERROR';
+        $('vmStateBadge').className = 'badge bg-red-500/15 text-red-300 border border-red-500/30';
+        $('consoleOutput').className = 'mono text-xs p-3.5 m-0 bg-[#080d16] text-red-300 min-h-[135px] max-h-[220px] overflow-auto whitespace-pre-wrap';
+        $('consoleOutput').textContent = 'Execution blocked because parsing failed.';
+      }
+    }
+
+    function runAudit() {
+      const lang = $('legacyLangSelect').value;
+      const src = $('legacyInput').value;
+      $('legacySampleLabel').textContent = lang;
+      const rules = [
+        { langs: ['python', 'js'], re: /\beval\s*\(/, sev: 'CRITICAL', title: 'Dynamic eval() execution', fix: 'Replace with strict parser or typed schema.' },
+        { langs: ['python'], re: /os\.system\s*\(/, sev: 'CRITICAL', title: 'Shell command execution', fix: 'Require allow [shell] + validated argument array.' },
+        { langs: ['python'], re: /pickle\.loads\s*\(/, sev: 'HIGH', title: 'Unsafe deserialization (pickle)', fix: 'Use typed JSON/binary schema decoding.' },
+        { langs: ['python', 'java'], re: /(SELECT|DELETE|UPDATE).*["']\s*\+/i, sev: 'CRITICAL', title: 'SQL string concatenation', fix: 'Use parameterized query + verify_sql_ident().' },
+        { langs: ['cpp'], re: /\bstrcpy\s*\(/, sev: 'CRITICAL', title: 'Unbounded copy (strcpy)', fix: 'Use bounds-checked slices.' },
+        { langs: ['cpp'], re: /\bgets\s*\(/, sev: 'CRITICAL', title: 'Unbounded input (gets)', fix: 'Use bounded typed input reader.' },
+        { langs: ['cpp'], re: /\bsprintf\s*\(/, sev: 'HIGH', title: 'Unbounded format (sprintf)', fix: 'Use safe formatted string builder.' },
+        { langs: ['cpp'], re: /\bsystem\s*\(/, sev: 'CRITICAL', title: 'Direct system() call', fix: 'Gate behind allow [shell].' },
+        { langs: ['cpp'], re: /\bmalloc\s*\(/, sev: 'MEDIUM', title: 'Manual heap allocation', fix: 'Prefer RAII/Arena ownership.' },
+        { langs: ['java'], re: /Runtime\.getRuntime\(\)\.exec/, sev: 'CRITICAL', title: 'Process execution', fix: 'Isolate behind capability manifest.' },
+        { langs: ['js'], re: /\.innerHTML\s*=/, sev: 'HIGH', title: 'DOM XSS sink (innerHTML)', fix: 'Prefer textContent or sanitized output.' },
+        { langs: ['js'], re: /localStorage\.setItem[^\n]*token/i, sev: 'MEDIUM', title: 'Token in web storage', fix: 'Prefer HttpOnly session cookie.' }
+      ];
+
+      const findings = [];
+      src.split('\n').forEach((line, idx) => {
+        rules.forEach(r => {
+          if (r.langs.includes(lang) && r.re.test(line)) findings.push({ line: idx + 1, sev: r.sev, title: r.title, fix: r.fix, code: line.trim() });
+        });
+      });
+
+      $('auditSummaryBadge').textContent = `${findings.length} finding(s)`;
+      $('auditSummaryBadge').className = findings.length
+        ? 'badge bg-red-500/15 text-red-300 border border-red-500/30'
+        : 'badge bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+
+      $('auditFindings').innerHTML = findings.length
+        ? findings.map(f => {
+            const c = f.sev === 'CRITICAL' ? 'border-red-500/40 bg-red-500/10 text-red-300'
+              : f.sev === 'HIGH' ? 'border-amber-500/40 bg-amber-500/10 text-amber-300'
+              : 'border-sky-500/40 bg-sky-500/10 text-sky-300';
+            return `<div class="rounded-xl p-3 border ${c}">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-bold">${esc(f.sev)} · ${esc(f.title)}</span>
+                <span class="mono text-[10px] opacity-80">Line ${f.line}</span>
+              </div>
+              <div class="mono text-[11px] text-slate-200 mt-1 break-all">${esc(f.code)}</div>
+              <div class="text-slate-300 mt-1">${esc(f.fix)}</div>
+            </div>`;
+          }).join('')
+        : `<div class="rounded-xl p-3 bg-emerald-500/10 border border-emerald-500/30 text-emerald-200">No configured patterns matched. This does not guarantee the code is secure.</div>`;
+
+      lastTemplate = `// Conservative Ak786 TEMPLATE from ${lang.toUpperCase()} audit (${findings.length} findings)
+// Human review & tests required before production use.
+allow [db]
+budget 80
+
+untrusted raw = "sensor_batch_42"
+let safe_ident = verify_sql_ident(raw)
+must safe_ident != ""
+
+db.query(safe_ident)
+say "Template validated for ${lang.toUpperCase()}"`;
+      $('migratedOutput').textContent = lastTemplate;
+    }
+
+    function switchTab(name) {
+      document.querySelectorAll('[role="tab"]').forEach(btn => {
+        const active = btn.dataset.tab === name;
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-selected', String(active));
+      });
+      ['studio', 'compiler', 'security', 'auditor', 'architecture'].forEach(t => {
+        $('tab-' + t).classList.toggle('hidden', t !== name);
+      });
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('Copied!')).catch(() => fallbackCopy(text));
+      } else fallbackCopy(text);
+    }
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); showToast('Copied!'); } catch { showToast('Copy unavailable'); }
+      document.body.removeChild(ta);
+    }
+
+    // Events
+    document.querySelectorAll('[role="tab"]').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+    $('codeEditor').addEventListener('input', () => runPipeline(false));
+    $('codeEditor').addEventListener('scroll', () => { $('lineNums').scrollTop = $('codeEditor').scrollTop; });
+    $('presetSelect').addEventListener('change', e => {
+      const p = PRESETS[e.target.value];
+      if (!p) return;
+      $('activeFileName').textContent = p.name;
+      $('codeEditor').value = p.code;
+      runPipeline(true);
+    });
+    $('checkOnlyBtn').addEventListener('click', () => runPipeline(false));
+    $('runBtn').addEventListener('click', () => { switchTab('studio'); runPipeline(true); });
+    $('copyCodeBtn').addEventListener('click', () => copyText($('codeEditor').value));
+    $('exportAkBtn').addEventListener('click', () => {
+      const blob = new Blob([$('codeEditor').value], { type: 'text/plain' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = $('activeFileName').textContent || 'main.ak'; a.click();
+      URL.revokeObjectURL(url); showToast('Exported ' + a.download);
+    });
+    $('clearCodeBtn').addEventListener('click', () => { $('codeEditor').value = ''; runPipeline(false); });
+    $('toggleTokensBtn').addEventListener('click', () => { showAllTokens = !showAllTokens; renderTokens(); });
+    $('loadLegacySampleBtn').addEventListener('click', () => {
+      $('legacyInput').value = LEGACY_SAMPLES[$('legacyLangSelect').value] || '';
+      runAudit();
+    });
+    $('legacyLangSelect').addEventListener('change', () => { $('legacySampleLabel').textContent = $('legacyLangSelect').value; });
+    $('auditBtn').addEventListener('click', runAudit);
+    $('loadTemplateBtn').addEventListener('click', () => {
+      if (!lastTemplate) runAudit();
+      $('activeFileName').textContent = 'template.ak';
+      $('codeEditor').value = lastTemplate;
+      switchTab('studio');
+      runPipeline(true);
+      showToast('Loaded template.ak');
+    });
+
+    // Init
+    $('codeEditor').value = PRESETS.hello.code;
+    $('activeFileName').textContent = PRESETS.hello.name;
+    runPipeline(true);
+    $('legacyInput').value = LEGACY_SAMPLES.python;
+    runAudit();
+  </script>
+</body>
+</html>

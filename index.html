@@ -266,6 +266,73 @@
     .vignette {
       background: radial-gradient(circle at 50% 0%, rgba(255, 30, 45, 0.12), transparent 55%);
     }
+  
+    /* ---- Live Multi-Agent Page Builder HUD & Overlay (saailab/banna style) ---- */
+    #builder-hud {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 92;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      background: rgba(10, 10, 14, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-radius: 999px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: #D4D4DC;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+      max-width: calc(100vw - 20px);
+      white-space: nowrap;
+    }
+    .hud-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.04);
+      color: #FFFFFF;
+      font-size: 10px;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .hud-pill:hover { border-color: #FF1E2D; background: rgba(255, 30, 45, 0.18); }
+    .hud-pill.primary {
+      background: #FF1E2D;
+      border-color: #FF1E2D;
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+    .hud-pill.blue {
+      background: rgba(59, 130, 246, 0.18);
+      border-color: rgba(59, 130, 246, 0.6);
+      color: #93C5FD;
+    }
+    .hud-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: #22C55E;
+      display: inline-block;
+      animation: hudBlink 1.2s ease-in-out infinite;
+    }
+    @keyframes hudBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+    .build-pending {
+      opacity: 0.12 !important;
+      transform: translateY(10px) scale(0.985) !important;
+      transition: opacity 0.32s ease, transform 0.32s ease !important;
+    }
+    .build-done {
+      opacity: 1 !important;
+      transform: none !important;
+      transition: opacity 0.35s ease, transform 0.35s ease !important;
+    }
+
   </style>
 </head>
 <body class="antialiased selection:bg-[#FF1E2D] selection:text-white">
@@ -406,7 +473,7 @@
         <h2 class="text-3xl sm:text-5xl font-bold tracking-tight text-white mb-6">
           Background &amp; Philosophy
         </h2>
-        <div class="red-wipe w-40 mb-10"></div>
+            <div class="red-wipe w-40 mb-10"></div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-10">
           <div class="lg:col-span-7 space-y-5 text-sm sm:text-base text-[#A1A1AA] leading-relaxed">
@@ -452,4 +519,657 @@
         <article class="arch-card p-6 sm:p-9 mb-8">
           <div class="flex flex-wrap items-center justify-between gap-3 mb-4 font-mono-code text-[10px] uppercase tracking-[0.18em]">
             <span class="text-[#FF1E2D]">★ Flagship · Release v1.0.0</span>
-            <span class="text-[#22C55E]">● CYBERNEX
+            <span class="text-[#22C55E]">● CYBERNEXUS CI #48 · 26/26 PASSING</span>
+          </div>
+
+          <h3 class="text-2xl sm:text-4xl font-bold text-white tracking-tight mb-3">
+            CYBERNEXUS — Modular Security &amp; Cryptography Platform
+          </h3>
+          <p class="text-sm sm:text-base text-[#A1A1AA] max-w-3xl leading-relaxed mb-8">
+            End-to-end defensive security &amp; cryptography research platform with 8 FastAPI routers, a Next.js 15 + TypeScript shell, Docker setup, and an interactive client-side lab hosted on GitHub Pages.
+          </p>
+
+          <!-- Big Video-Style KPI Row -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-6 py-6 border-y border-white/10 mb-8 font-mono-code">
+            <div>
+              <div class="text-3xl sm:text-4xl font-bold text-[#FF1E2D]">8</div>
+              <div class="text-[10px] uppercase tracking-[0.16em] text-[#8E8E99] mt-1">FastAPI Routers</div>
+            </div>
+            <div>
+              <div class="text-3xl sm:text-4xl font-bold text-white">26/26</div>
+              <div class="text-[10px] uppercase tracking-[0.16em] text-[#8E8E99] mt-1">CI Tests Green</div>
+            </div>
+            <div>
+              <div class="text-3xl sm:text-4xl font-bold text-white">3</div>
+              <div class="text-[10px] uppercase tracking-[0.16em] text-[#8E8E99] mt-1">NIST FIPS PQC Specs</div>
+            </div>
+            <div>
+              <div class="text-3xl sm:text-4xl font-bold text-[#22C55E]">MIT</div>
+              <div class="text-[10px] uppercase tracking-[0.16em] text-[#8E8E99] mt-1">Open Source</div>
+            </div>
+          </div>
+
+          <!-- Interactive 8-Layer Architecture Strip (matches video's 7-layer diagram!) -->
+          <div class="mb-7">
+            <div class="font-mono-code text-[10px] uppercase tracking-[0.18em] text-[#8E8E99] mb-3">
+              8-Router Architecture (tap any layer)
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2 mb-4" id="layer-bar">
+              <button type="button" class="layer-node active px-2 py-2.5 text-[10px] font-mono-code uppercase" data-layer="dashboard">01<br/>dashboard</button>
+              <button type="button" class="layer-node px-2 py-2.5 text-[10px] font-mono-code uppercase" data-layer="crypto">02<br/>crypto</button>
+              <button type="button" class="layer-node px-2 py-2.5 text-[10px] font-mono-code uppercase" data-layer="pqc">03<br/>pqc</button>
+              <button type="button" class="layer-node px-2 py-2.5 text-[10px] font-mono-code uppercase" data-layer="auth">04<br/>auth</button>
+              <button type="button" class="layer-node px-2 py-2.5 text-[10px] font-mono-code uppercase" data-layer="vulnerabilities">05<br/>vuln</button>
+              <button type="button" class="layer-node px-2 py-2.5 text-[10px] font-mono-code uppercase" data-layer="network">06<br/>network</button>
+              <button type="button" class="layer-node px-2 py-2.5 text-[10px] font-mono-code uppercase" data-layer="secops">07<br/>secops</button>
+              <button type="button" class="layer-node px-2 py-2.5 text-[10px] font-mono-code uppercase" data-layer="research">08<br/>research</button>
+            </div>
+            <div id="layer-detail" class="border-l-2 border-[#FF1E2D] bg-white/[0.02] px-4 py-3 text-xs sm:text-sm text-[#D4D4DC]">
+              <strong class="text-white font-mono-code uppercase mr-2">01 / dashboard</strong> Overview telemetry and CISA Known Exploited Vulnerabilities (KEV) feed adapter.
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-3">
+            <a href="https://aatif-hash.github.io/cybernexus/" target="_blank" rel="noopener" class="btn-red px-4 py-2.5 font-mono-code text-[11px] uppercase tracking-[0.14em]">Launch Live Lab ↗</a>
+            <a href="https://github.com/aatif-hash/cybernexus" target="_blank" rel="noopener" class="btn-line px-4 py-2.5 font-mono-code text-[11px] uppercase tracking-[0.14em]">GitHub Repo ↗</a>
+            <a href="https://github.com/aatif-hash/cybernexus/releases/tag/v1.0.0" target="_blank" rel="noopener" class="btn-line px-4 py-2.5 font-mono-code text-[11px] uppercase tracking-[0.14em]">Release v1.0.0 ↗</a>
+          </div>
+        </article>
+
+        <!-- Secondary 3-Column Row (matches video) -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <article class="arch-card p-6 flex flex-col justify-between">
+            <div>
+              <div class="tag-red mb-2">Compiler · v1.0.0</div>
+              <h3 class="text-xl font-bold text-white mb-2">ChronosVM</h3>
+              <p class="text-xs sm:text-sm text-[#8E8E99] leading-relaxed mb-5">
+                4-layer polyglot Turing-complete bytecode compiler &amp; register VM (C11 arena, C++20 64-register VM, Python 3.11 SSA-IR, Node.js disassembler).
+              </p>
+            </div>
+            <div class="flex gap-3 pt-4 border-t border-white/10 font-mono-code text-[11px] uppercase">
+              <a href="https://aatif-hash.github.io/chronosvm-lab.html" target="_blank" rel="noopener" class="text-[#FF1E2D] hover:underline">Live Lab ↗</a>
+              <a href="https://github.com/aatif-hash/chronosvm-polyglot" target="_blank" rel="noopener" class="text-white/80 hover:text-white">Repo ↗</a>
+            </div>
+          </article>
+
+          <article class="arch-card p-6 flex flex-col justify-between">
+            <div>
+              <div class="tag-red mb-2">Research · Qiskit</div>
+              <h3 class="text-xl font-bold text-white mb-2">Quantum Noise Analysis</h3>
+              <p class="text-xs sm:text-sm text-[#8E8E99] leading-relaxed mb-5">
+                Public Qiskit research repository and interactive browser lab studying entanglement decay across realistic quantum noise channels.
+              </p>
+            </div>
+            <div class="flex gap-3 pt-4 border-t border-white/10 font-mono-code text-[11px] uppercase">
+              <a href="https://aatif-hash.github.io/quantum-lab.html" target="_blank" rel="noopener" class="text-[#FF1E2D] hover:underline">Live Lab ↗</a>
+              <a href="https://github.com/aatif-hash/quantum-entanglement-noise-analysis" target="_blank" rel="noopener" class="text-white/80 hover:text-white">Repo ↗</a>
+            </div>
+          </article>
+
+          <article class="arch-card p-6 flex flex-col justify-between">
+            <div>
+              <div class="tag-red mb-2">Open Source · 4 Merged</div>
+              <h3 class="text-xl font-bold text-white mb-2">esploro-group PRs</h3>
+              <ul class="space-y-1.5 font-mono-code text-xs text-[#A1A1AA] mb-5">
+                <li><a href="https://github.com/esploro-group/regllm/pull/192" target="_blank" rel="noopener" class="hover:text-white underline decoration-[#FF1E2D]/50">regllm#192</a> — URL validation</li>
+                <li><a href="https://github.com/esploro-group/regulus/pull/294" target="_blank" rel="noopener" class="hover:text-white underline decoration-[#FF1E2D]/50">regulus#294</a> — Java 21 locale fix</li>
+                <li><a href="https://github.com/esploro-group/talent/pull/91" target="_blank" rel="noopener" class="hover:text-white underline decoration-[#FF1E2D]/50">talent#91</a> · <a href="https://github.com/esploro-group/regulus/pull/159" target="_blank" rel="noopener" class="hover:text-white underline decoration-[#FF1E2D]/50">regulus#159</a></li>
+              </ul>
+            </div>
+            <div class="pt-4 border-t border-white/10 font-mono-code text-[11px] uppercase text-[#22C55E]">
+              ● All 4 Merged &amp; Verified
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+        <!-- 03 · THE SYSTEMS MATRIX -->
+    <section id="matrix" class="py-20 sm:py-28 border-b border-white/10">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6">
+        <div class="tag-red mb-3">03 — Technical Capabilities</div>
+        <h2 class="text-3xl sm:text-5xl font-bold tracking-tight text-white mb-6">
+          The Systems Matrix
+        </h2>
+        <div class="red-wipe w-44 mb-12"></div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-10 gap-y-2">
+          <div class="matrix-item">
+            <div class="tag-red mb-2">Security &amp; Crypto</div>
+            <h3 class="text-lg font-semibold text-white mb-2">Applied Cryptography</h3>
+            <p class="text-sm text-[#8E8E99] leading-relaxed">AES-256-GCM, SHA-256 / HMAC, salted <code class="text-white/80">scrypt</code>, HS256 JWT validation (rejecting <code class="text-white/80">alg:none</code>), and avalanche analysis.</p>
+          </div>
+          <div class="matrix-item">
+            <div class="tag-red mb-2">Threat Intel</div>
+            <h3 class="text-lg font-semibold text-white mb-2">Defensive Security Ops</h3>
+            <p class="text-sm text-[#8E8E99] leading-relaxed">FIRST CVSS v3.1 scoring engine, CISA KEV catalog adapter, <code class="text-white/80">crt.sh</code> CT parser, TLS analyzer, and threat-hunting rules.</p>
+          </div>
+          <div class="matrix-item">
+            <div class="tag-red mb-2">Post-Quantum</div>
+            <h3 class="text-lg font-semibold text-white mb-2">NIST FIPS 203 / 204 / 205</h3>
+            <p class="text-sm text-[#8E8E99] leading-relaxed">Specification-level byte-size and wire-overhead modeling for ML-KEM, ML-DSA, and SLH-DSA (<code class="text-white/80">SPECS_ONLY</code> default).</p>
+          </div>
+          <div class="matrix-item">
+            <div class="tag-red mb-2">Systems</div>
+            <h3 class="text-lg font-semibold text-white mb-2">Core Languages</h3>
+            <p class="text-sm text-[#8E8E99] leading-relaxed">Python 3.11, C11 (memory arenas &amp; fat handles), C++20 (register VM), Java 21 + JUnit 5, TypeScript, and Node.js.</p>
+          </div>
+          <div class="matrix-item">
+            <div class="tag-red mb-2">Delivery</div>
+            <h3 class="text-lg font-semibold text-white mb-2">Web &amp; CI Infrastructure</h3>
+            <p class="text-sm text-[#8E8E99] leading-relaxed">FastAPI REST APIs, Next.js 15 + TypeScript, Docker, GitHub Actions CI, GitHub Pages, and Google Search Console SEO.</p>
+          </div>
+          <div class="matrix-item">
+            <div class="tag-red mb-2">Writing</div>
+            <h3 class="text-lg font-semibold text-white mb-2">Technical Write-Ups</h3>
+            <p class="text-sm text-[#8E8E99] leading-relaxed mb-2">Dev.to articles covering ChronosVM, quantum entanglement noise, and shipping CYBERNEXUS v1.0.0 from a phone.</p>
+            <a href="https://dev.to/aatifkhan" target="_blank" rel="noopener" class="font-mono-code text-[11px] uppercase text-[#FF1E2D] hover:underline">Read Articles ↗</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04 · FINALE CTA -->
+    <section id="contact" class="py-24 sm:py-36 relative overflow-hidden">
+      <div class="max-w-4xl mx-auto px-4 sm:px-6 text-center relative z-10">
+        <div class="tag-red mb-4">04 — Connect</div>
+        <h2 class="text-4xl sm:text-6xl md:text-7xl font-bold tracking-tight text-white leading-[1.02] mb-6">
+          Let's Build Something <span class="text-[#FF1E2D]">Extraordinary.</span>
+        </h2>
+        <p class="text-sm sm:text-base text-[#8E8E99] max-w-lg mx-auto mb-9">
+          Open to open-source collaborations, cybersecurity &amp; systems study projects, and learning-focused engineering teams.
+        </p>
+
+        <div class="flex flex-wrap justify-center gap-3 mb-16">
+          <a href="https://github.com/aatif-hash" target="_blank" rel="noopener" class="btn-red px-6 py-3 font-mono-code text-xs uppercase tracking-[0.16em]">GitHub ↗</a>
+          <a href="https://www.linkedin.com/in/aatif-786ak1429" target="_blank" rel="noopener" class="btn-line px-6 py-3 font-mono-code text-xs uppercase tracking-[0.16em]">LinkedIn ↗</a>
+          <a href="https://dev.to/aatifkhan" target="_blank" rel="noopener" class="btn-line px-6 py-3 font-mono-code text-xs uppercase tracking-[0.16em]">Dev.to ↗</a>
+          <a href="https://x.com/Aatifkhan__786" target="_blank" rel="noopener" class="btn-line px-6 py-3 font-mono-code text-xs uppercase tracking-[0.16em]">X / Twitter ↗</a>
+        </div>
+
+        <footer class="pt-8 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 font-mono-code text-[11px] text-[#8E8E99]">
+          <span>© 2026 <strong class="text-white">Aatif</strong> (@aatif-hash)</span>
+          <div class="flex items-center gap-5">
+            <a href="https://aatif-hash.github.io/cybernexus/" target="_blank" rel="noopener" class="hover:text-white">CYBERNEXUS</a>
+            <a href="https://aatif-hash.github.io/chronosvm-lab.html" target="_blank" rel="noopener" class="hover:text-white">ChronosVM</a>
+            <a href="https://aatif-hash.github.io/quantum-lab.html" target="_blank" rel="noopener" class="hover:text-white">Quantum Lab</a>
+          </div>
+        </footer>
+      </div>
+    </section>
+
+  </main>
+
+    <!-- Live Multi-Agent Builder HUD -->
+  <div id="builder-hud" role="status" aria-live="polite">
+    <span class="hud-dot" id="hud-dot"></span>
+    <span id="hud-stats" class="tabular-nums">16 agents · 0 / 0 layers</span>
+    <button id="hud-speed" type="button" class="hud-pill blue">1x</button>
+    <button id="hud-action" type="button" class="hud-pill primary">Go Live</button>
+  </div>
+
+<div id="toast" class="px-4 py-2 bg-[#0D0D10] border border-[#FF1E2D]/60 text-white font-mono-code text-xs shadow-2xl">
+    Copied @aatif-hash
+  </div>
+
+  <script>
+    (function () {
+      // ---- Live IST Clock ----
+      function tickClock() {
+        var el = document.getElementById('live-clock');
+        if (!el) return;
+        try {
+          el.textContent = new Intl.DateTimeFormat('en-GB', {
+            timeZone: 'Asia/Kolkata',
+            hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
+          }).format(new Date()) + ' IST';
+        } catch (e) { el.textContent = 'IST'; }
+      }
+      tickClock();
+      setInterval(tickClock, 1000);
+
+      // ---- Mobile Menu ----
+      var menuBtn = document.getElementById('menu-btn');
+      var mobileNav = document.getElementById('mobile-nav');
+      if (menuBtn && mobileNav) {
+        menuBtn.addEventListener('click', function () { mobileNav.classList.toggle('hidden'); });
+        document.querySelectorAll('.m-link').forEach(function (a) {
+          a.addEventListener('click', function () { mobileNav.classList.add('hidden'); });
+        });
+      }
+
+      // ---- Copy Handle Toast ----
+      function toast(msg) {
+        var t = document.getElementById('toast');
+        if (!t) return;
+        t.textContent = msg;
+        t.classList.add('show');
+        clearTimeout(window.__t);
+        window.__t = setTimeout(function () { t.classList.remove('show'); }, 2000);
+      }
+      var copyBtn = document.getElementById('copy-btn');
+      if (copyBtn) {
+        copyBtn.addEventListener('click', function () {
+          var txt = '@aatif-hash';
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(txt).then(function () { toast('Copied @aatif-hash'); }).catch(function () { toast('@aatif-hash'); });
+          } else {
+            toast('@aatif-hash');
+          }
+        });
+      }
+
+      // ---- Interactive 8-Router Architecture Strip ----
+      var layerInfo = {
+        dashboard: ['01 / dashboard', 'Overview telemetry and CISA Known Exploited Vulnerabilities (KEV) feed adapter.'],
+        crypto: ['02 / crypto', 'REST endpoints for AES-256-GCM encryption/decryption, SHA-256 hashing, and HMAC verification.'],
+        pqc: ['03 / pqc', 'NIST FIPS 203 (ML-KEM), FIPS 204 (ML-DSA), and FIPS 205 (SLH-DSA) spec registry vs X25519/Ed25519 (SPECS_ONLY default).'],
+        auth: ['04 / auth', 'Salted scrypt hashing, HS256 JWT validation (rejects alg:none & expired tokens), RBAC roles, rate limits, and audit log.'],
+        vulnerabilities: ['05 / vulnerabilities', 'FIRST CVSS v3.1 base scoring calculator with CVE record normalization and deduplication.'],
+        network: ['06 / network', 'crt.sh Certificate Transparency (CT) parser and TLS protocol version analyzer.'],
+        secops: ['07 / secops', 'Threat-hunting rule matcher, incident response workflow, and local JWT inspector.'],
+        research: ['08 / research', 'Benchmark studio, untrusted log analyzer, and reference security knowledge hub.']
+      };
+      var nodes = document.querySelectorAll('.layer-node');
+      var detail = document.getElementById('layer-detail');
+      nodes.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var k = btn.getAttribute('data-layer');
+          var info = layerInfo[k];
+          if (!info || !detail) return;
+          nodes.forEach(function (n) { n.classList.remove('active'); });
+          btn.classList.add('active');
+          detail.innerHTML = '<strong class="text-white font-mono-code uppercase mr-2">' + info[0] + '</strong> ' + info[1];
+        });
+      });
+
+      // ---- Multi-Agent Live Page Builder Engine (saailab / banna style) ----
+      var canvas = document.getElementById('swarm-canvas');
+      var curtain = document.getElementById('intro-curtain');
+      var skipBtn = document.getElementById('skip-btn');
+      var replayBtn = document.getElementById('replay-btn');
+      var hudStats = document.getElementById('hud-stats');
+      var hudSpeed = document.getElementById('hud-speed');
+      var hudAction = document.getElementById('hud-action');
+      var hudDot = document.getElementById('hud-dot');
+      if (!canvas) return;
+
+      var ctx = canvas.getContext('2d');
+      var w = 0, h = 0, dpr = 1;
+      function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        w = window.innerWidth;
+        h = window.innerHeight;
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      resize();
+      window.addEventListener('resize', resize);
+
+      var palette = ['#FFFFFF', '#FF1E2D', '#3B82F6', '#22C55E', '#F59E0B', '#A855F7', '#EC4899', '#38BDF8'];
+      var mode = 'intro'; // 'intro' -> 'building' -> 'ambient'
+      var speed = 1;
+      var introStart = performance.now();
+      var pointers = [];
+      var sparks = [];
+      var guides = []; // active blue bounding boxes & red alignment lines
+      var layers = [];
+      var builtCount = 0;
+      var buildTimer = null;
+      var mouse = { x: -9999, y: -9999 };
+      var bursted = false;
+
+      function collectLayers() {
+        var sels = [
+          '.portfolio-hero-word',
+          'h1',
+          '.aura-frame',
+          '.bar-track',
+          'section h2',
+          '.red-wipe',
+          '.arch-card',
+          '.layer-node',
+          '.matrix-item',
+          '.btn-red',
+          '.btn-line'
+        ];
+        var out = [];
+        var seen = new Set();
+        sels.forEach(function (sel) {
+          document.querySelectorAll(sel).forEach(function (el) {
+            if (!seen.has(el)) {
+              seen.add(el);
+              out.push(el);
+            }
+          });
+        });
+        return out;
+      }
+
+      function updateHud() {
+        if (!hudStats) return;
+        var agentCount = mode === 'ambient' ? (w < 640 ? 10 : 16) : (w < 640 ? 16 : 24);
+        if (mode === 'ambient') {
+          hudStats.textContent = agentCount + ' agents · ' + layers.length + ' / ' + layers.length + ' layers';
+          if (hudAction) hudAction.textContent = 'Replay';
+          if (hudDot) hudDot.style.background = '#22C55E';
+        } else {
+          hudStats.textContent = agentCount + ' agents · ' + builtCount + ' / ' + layers.length + ' layers';
+          if (hudAction) hudAction.textContent = 'Go Live';
+          if (hudDot) hudDot.style.background = '#FF1E2D';
+        }
+      }
+
+      function drawArrow(x, y, angle, color, scale, alpha) {
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.translate(x, y);
+        ctx.rotate(angle);
+        ctx.scale(scale, scale);
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(14, 6);
+        ctx.lineTo(6.8, 8);
+        ctx.lineTo(4.6, 14.8);
+        ctx.closePath();
+        ctx.fillStyle = color;
+        ctx.fill();
+        ctx.lineWidth = 0.8;
+        ctx.strokeStyle = 'rgba(0,0,0,0.65)';
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawStar(x, y, size, color, alpha) {
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(x - size, y);
+        ctx.lineTo(x + size, y);
+        ctx.moveTo(x, y - size);
+        ctx.lineTo(x, y + size);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function burst(x, y, count, colorOverride) {
+        for (var i = 0; i < count; i++) {
+          var a = Math.random() * Math.PI * 2;
+          var sp = 1.6 + Math.random() * 4.8;
+          sparks.push({
+            x: x, y: y,
+            vx: Math.cos(a) * sp,
+            vy: Math.sin(a) * sp,
+            life: 1,
+            size: 2.5 + Math.random() * 3.5,
+            color: colorOverride || (i % 3 === 0 ? '#FF1E2D' : '#FFFFFF')
+          });
+        }
+      }
+
+      function drawSelectionBox(g) {
+        ctx.save();
+        ctx.globalAlpha = g.life;
+        // Blue Figma bounding box
+        ctx.strokeStyle = '#3B82F6';
+        ctx.lineWidth = 1.25;
+        ctx.strokeRect(g.x, g.y, g.w, g.h);
+
+        // Corner handles
+        var hs = 4;
+        ctx.fillStyle = '#FFFFFF';
+        var corners = [
+          [g.x, g.y], [g.x + g.w, g.y],
+          [g.x, g.y + g.h], [g.x + g.w, g.y + g.h]
+        ];
+        corners.forEach(function (c) {
+          ctx.fillRect(c[0] - hs / 2, c[1] - hs / 2, hs, hs);
+          ctx.strokeRect(c[0] - hs / 2, c[1] - hs / 2, hs, hs);
+        });
+
+        // Subtle red alignment guide line down left edge
+        ctx.strokeStyle = 'rgba(255, 30, 45, 0.55)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(g.x, 0);
+        ctx.lineTo(g.x, h);
+        ctx.stroke();
+
+        // Dimension badge pill (e.g. "304 × 112")
+        var label = Math.round(g.w) + ' × ' + Math.round(g.h);
+        ctx.font = '500 9px "JetBrains Mono", monospace';
+        var tw = ctx.measureText(label).width + 10;
+        var bx = g.x + g.w / 2 - tw / 2;
+        var by = g.y + g.h + 4;
+        if (by + 16 > h) by = Math.max(4, g.y - 18);
+        ctx.fillStyle = '#2563EB';
+        ctx.fillRect(bx, by, tw, 14);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillText(label, bx + 5, by + 10);
+
+        ctx.restore();
+      }
+
+      function revealAllImmediate() {
+        if (buildTimer) { clearInterval(buildTimer); buildTimer = null; }
+        if (curtain) curtain.classList.add('done');
+        if (skipBtn) skipBtn.style.display = 'none';
+        layers.forEach(function (el) {
+          el.classList.remove('build-pending');
+          el.classList.add('build-done');
+        });
+        builtCount = layers.length;
+        mode = 'ambient';
+        guides = [];
+        updateHud();
+      }
+
+      function startBuilding() {
+        if (curtain) curtain.classList.add('done');
+        if (skipBtn) skipBtn.style.display = 'none';
+        mode = 'building';
+        layers = collectLayers();
+        builtCount = 0;
+        guides = [];
+        updateHud();
+
+        // Mark pending ONLY while actively building (zero risk of stuck blank page)
+        layers.forEach(function (el) {
+          el.classList.remove('build-done');
+          el.classList.add('build-pending');
+        });
+
+        var ptrIndex = 0;
+        function stepBuild() {
+          if (mode !== 'building') return;
+          if (builtCount >= layers.length) {
+            revealAllImmediate();
+            burst(w / 2, h / 2, 24);
+            return;
+          }
+          var el = layers[builtCount];
+          el.classList.remove('build-pending');
+          el.classList.add('build-done');
+          builtCount++;
+
+          var rect = el.getBoundingClientRect();
+          if (rect.bottom > 0 && rect.top < h && rect.width > 12 && rect.height > 8) {
+            guides.push({
+              x: rect.left, y: rect.top,
+              w: rect.width, h: rect.height,
+              life: 0.95
+            });
+            var p = pointers[ptrIndex % pointers.length];
+            if (p) {
+              p.tx = rect.left + rect.width * (0.2 + Math.random() * 0.6);
+              p.ty = rect.top + rect.height * (0.2 + Math.random() * 0.6);
+            }
+            ptrIndex++;
+            burst(rect.left + rect.width / 2, rect.top + rect.height / 2, 4, '#3B82F6');
+          }
+          updateHud();
+        }
+
+        if (buildTimer) clearInterval(buildTimer);
+        var intervalMs = speed === 2 ? 65 : 135;
+        buildTimer = setInterval(stepBuild, intervalMs);
+        stepBuild();
+      }
+
+      function spawnIntro() {
+        if (buildTimer) { clearInterval(buildTimer); buildTimer = null; }
+        mode = 'intro';
+        bursted = false;
+        introStart = performance.now();
+        sparks = [];
+        guides = [];
+        layers = collectLayers();
+        builtCount = 0;
+
+        if (curtain) {
+          curtain.classList.remove('done');
+          curtain.style.display = 'flex';
+          curtain.style.animation = 'none';
+          void curtain.offsetWidth;
+          curtain.style.animation = 'curtainFade 0.55s ease 1.9s forwards';
+        }
+        if (skipBtn) skipBtn.style.display = 'block';
+
+        var count = w < 640 ? 16 : 24;
+        pointers = [];
+        for (var i = 0; i < count; i++) {
+          var side = i % 2 === 0 ? -1 : 1;
+          var sx = side === -1 ? -40 - Math.random() * 140 : w + 40 + Math.random() * 140;
+          var sy = h * (0.2 + Math.random() * 0.6);
+          pointers.push({
+            sx: sx, sy: sy,
+            x: sx, y: sy,
+            tx: w * (0.15 + Math.random() * 0.7),
+            ty: h * (0.15 + Math.random() * 0.7),
+            vx: (Math.random() - 0.5) * 0.5,
+            vy: (Math.random() - 0.5) * 0.5,
+            color: palette[i % palette.length],
+            size: 0.78 + Math.random() * 0.35,
+            delay: Math.random() * 0.22,
+            phase: Math.random() * Math.PI * 2
+          });
+        }
+        updateHud();
+      }
+
+      if (skipBtn) skipBtn.addEventListener('click', revealAllImmediate);
+      if (replayBtn) replayBtn.addEventListener('click', spawnIntro);
+      if (hudSpeed) {
+        hudSpeed.addEventListener('click', function () {
+          speed = speed === 1 ? 2 : 1;
+          hudSpeed.textContent = speed + 'x';
+          if (mode === 'building' && buildTimer) {
+            clearInterval(buildTimer);
+            buildTimer = setInterval(function () {
+              if (mode === 'building' && builtCount < layers.length) {
+                var el = layers[builtCount];
+                el.classList.remove('build-pending');
+                el.classList.add('build-done');
+                builtCount++;
+                var rect = el.getBoundingClientRect();
+                if (rect.bottom > 0 && rect.top < h && rect.width > 12 && rect.height > 8) {
+                  guides.push({ x: rect.left, y: rect.top, w: rect.width, h: rect.height, life: 0.9 });
+                }
+                updateHud();
+              } else {
+                revealAllImmediate();
+              }
+            }, speed === 2 ? 60 : 135);
+          }
+        });
+      }
+      if (hudAction) {
+        hudAction.addEventListener('click', function () {
+          if (mode === 'ambient') spawnIntro();
+          else revealAllImmediate();
+        });
+      }
+
+      window.addEventListener('pointermove', function (e) {
+        mouse.x = e.clientX;
+        mouse.y = e.clientY;
+      }, { passive: true });
+      window.addEventListener('pointerdown', function (e) {
+        if (mode === 'ambient') burst(e.clientX, e.clientY, 10);
+      }, { passive: true });
+
+      function frame(now) {
+        ctx.clearRect(0, 0, w, h);
+
+        if (mode === 'intro') {
+          var p = Math.min((now - introStart) / (speed === 2 ? 1200 : 1850), 1);
+          var cx = w / 2, cy = h / 2;
+          if (p < 0.72) {
+            pointers.forEach(function (a) {
+              var local = Math.max(0, Math.min((p - a.delay) / (0.72 - a.delay), 1));
+              var ease = 1 - Math.pow(1 - local, 3);
+              a.x = a.sx + (cx - a.sx) * ease;
+              a.y = a.sy + (cy - a.sy) * ease;
+              drawArrow(a.x, a.y, Math.atan2(cy - a.sy, cx - a.sx), a.color, a.size, 0.95);
+            });
+          } else if (!bursted) {
+            bursted = true;
+            burst(cx, cy, 40);
+          }
+          if (p >= 1) startBuilding();
+        } else if (mode === 'building') {
+          pointers.forEach(function (a) {
+            a.x += (a.tx - a.x) * 0.16;
+            a.y += (a.ty - a.y) * 0.16;
+            var ang = Math.atan2(a.ty - a.y, a.tx - a.x);
+            drawArrow(a.x, a.y, ang, a.color, a.size * 0.9, 0.95);
+          });
+        } else {
+          // Ambient drifting cursor flock
+          var maxA = w < 640 ? 9 : 14;
+          for (var i = 0; i < Math.min(maxA, pointers.length); i++) {
+            var a = pointers[i];
+            a.phase += 0.014;
+            a.x += a.vx + Math.cos(a.phase) * 0.25;
+            a.y += a.vy + Math.sin(a.phase * 1.1) * 0.22;
+            var dx = a.x - mouse.x, dy = a.y - mouse.y;
+            var d = Math.hypot(dx, dy);
+            if (d < 110 && d > 1) { a.x += (dx / d) * 1.8; a.y += (dy / d) * 1.8; }
+            if (a.x < -20) a.x = w + 15;
+            if (a.x > w + 20) a.x = -15;
+            if (a.y < -20) a.y = h + 15;
+            if (a.y > h + 20) a.y = -15;
+            drawArrow(a.x, a.y, Math.atan2(a.vy + Math.sin(a.phase) * 0.2, a.vx + Math.cos(a.phase) * 0.2), a.color, a.size * 0.72, 0.42);
+          }
+        }
+
+        // Draw Figma selection boxes & red alignment guides
+        for (var k = guides.length - 1; k >= 0; k--) {
+          var g = guides[k];
+          drawSelectionBox(g);
+          g.life -= speed === 2 ? 0.05 : 0.028;
+          if (g.life <= 0) guides.splice(k, 1);
+        }
+
+        // Draw '+' star sparkles
+        for (var j = sparks.length - 1; j >= 0; j--) {
+          var sp = sparks[j];
+          sp.x += sp.vx; sp.y += sp.vy;
+          sp.vx *= 0.96; sp.vy *= 0.96;
+          sp.life -= 0.025;
+          if (sp.life <= 0) sparks.splice(j, 1);
+          else drawStar(sp.x, sp.y, sp.size, sp.color, sp.life);
+        }
+
+        requestAnimationFrame(frame);
+      }
+
+      spawnIntro();
+      requestAnimationFrame(frame);
+    })();
+  </script>
+</body>
+</html>

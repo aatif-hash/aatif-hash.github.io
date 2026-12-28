@@ -5,198 +5,451 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Aatif — Portfolio</title>
   <meta name="google-site-verification" content="hjtn6aAafg_TxBZZnUeF0g8CXJV_JIb9if8EbphV5n8" />
-  <meta name="description" content="Aatif (@aatif-hash) — 12th-grade graduate building in cybersecurity, cryptography, systems programming, and open-source software." />
+  <meta name="description" content="Aatif (@aatif-hash) — Cybersecurity, Cryptography, Systems Programming & Open-Source Portfolio." />
   <link rel="canonical" href="https://aatif-hash.github.io/" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%2308080A'/%3E%3Crect x='2' y='2' width='60' height='60' fill='none' stroke='%23E63946' stroke-width='3'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23F4F4F5' font-family='monospace' font-weight='bold' font-size='28'%3EA%3C/text%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23000'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' fill='%23FF1E2D' font-family='sans-serif' font-weight='900' font-size='34'%3EA%3C/text%3E%3C/svg%3E" />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="Aatif — Portfolio" />
-  <meta property="og:description" content="Cybersecurity, cryptography, systems programming, and open-source deployments by Aatif (@aatif-hash)." />
+  <meta property="og:description" content="CYBERNEXUS v1.0.0, ChronosVM v1.0.0, Quantum Noise Analysis & 4 merged open-source PRs." />
   <meta property="og:url" content="https://aatif-hash.github.io/" />
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"Person","name":"Aatif","alternateName":"aatif-hash","url":"https://aatif-hash.github.io/","sameAs":["https://github.com/aatif-hash","https://x.com/Aatifkhan__786","https://www.linkedin.com/in/aatif-786ak1429","https://dev.to/aatifkhan"],"knowsAbout":["Cybersecurity","Cryptography","Systems Programming","FastAPI","Python","C11","C++20","Open Source"]}
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Caveat:wght@600;700&family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <style>
-    :root{--bg:#070709;--bg-panel:#0E0E12;--line:rgba(255,255,255,.09);--line-strong:rgba(230,57,70,.45);--ink:#F5F5F7;--muted:#9A9AA8;--crimson:#E63946;--crimson-bright:#FF2E43;--crimson-soft:rgba(230,57,70,.14);--ok:#22C55E}
-    *{box-sizing:border-box}
-    html,body{background:var(--bg);color:var(--ink);font-family:'Inter',system-ui,sans-serif;overflow-x:hidden;margin:0}
-    .font-display{font-family:'Anton','Inter',sans-serif;letter-spacing:.02em}
-    .font-serif-accent{font-family:'Instrument Serif',Georgia,serif}
-    .font-mono-code{font-family:'JetBrains Mono',ui-monospace,monospace}
-    .portfolio-watermark{font-family:'Anton','Inter',sans-serif;font-weight:900;font-size:clamp(3rem,11.2vw,9.8rem);line-height:.9;letter-spacing:.015em;white-space:nowrap;color:transparent;-webkit-text-stroke:1.5px rgba(230,57,70,.55);background:linear-gradient(180deg,rgba(230,57,70,.92) 0%,rgba(230,57,70,.25) 75%,rgba(7,7,9,0) 100%);-webkit-background-clip:text;background-clip:text;user-select:none}
-    .grid-bg{background-image:linear-gradient(rgba(255,255,255,.028) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.028) 1px,transparent 1px);background-size:44px 44px}
-    .glass-nav{background:rgba(7,7,9,.86);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
-    .panel{background:var(--bg-panel);border:1px solid var(--line);transition:border-color .25s,box-shadow .25s}
-    .panel:hover{border-color:var(--line-strong);box-shadow:0 18px 40px -24px rgba(230,57,70,.45)}
-    .btn-crimson{background:var(--crimson);color:#fff;border:1px solid var(--crimson);transition:.2s}
-    .btn-crimson:hover{background:var(--crimson-bright);transform:translateY(-1px);box-shadow:0 0 24px rgba(230,57,70,.45)}
-    .btn-ghost{background:rgba(255,255,255,.03);color:var(--ink);border:1px solid var(--line);transition:.2s}
-    .btn-ghost:hover{border-color:rgba(230,57,70,.6);background:var(--crimson-soft)}
-    .filter-btn{border:1px solid var(--line);color:var(--muted);background:transparent;transition:.2s}
-    .filter-btn.active,.filter-btn:hover{border-color:var(--crimson);color:#fff;background:var(--crimson-soft)}
-    .scanline{position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(230,57,70,.045) 4px);pointer-events:none}
-    .pulse-ring{animation:pulseRing 2.8s ease-out infinite}
-    @keyframes pulseRing{0%{transform:scale(.85);opacity:.7}100%{transform:scale(1.25);opacity:0}}
-    .reveal{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s ease}
-    .reveal.visible{opacity:1;transform:translateY(0)}
-    #intro-overlay{position:fixed;inset:0;z-index:90;background:#050507;display:flex;align-items:center;justify-content:center;animation:introAutoHide .55s ease 2.2s forwards}
-    @keyframes introAutoHide{to{opacity:0;visibility:hidden;pointer-events:none}}
-    #intro-overlay.hidden-overlay{opacity:0!important;visibility:hidden!important;pointer-events:none!important;animation:none}
-    #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(20px);opacity:0;pointer-events:none;z-index:100;transition:.25s}
-    #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-    .eyebrow{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--crimson)}
-    .red-glow{background:radial-gradient(circle at 50% 45%,rgba(230,57,70,.22),transparent 62%)}
+    :root {
+      --bg: #000000;
+      --surface: #070709;
+      --surface-2: #0D0D10;
+      --line: rgba(255, 255, 255, 0.08);
+      --line-red: rgba(255, 30, 45, 0.45);
+      --ink: #FFFFFF;
+      --muted: #8E8E99;
+      --red: #FF1E2D;
+      --red-deep: #8C0A15;
+      --green: #22C55E;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Full-page live cursor swarm & sparkle canvas */
+    #swarm-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 40;
+    }
+
+    .font-display {
+      font-family: 'Anton', 'Inter', sans-serif;
+      letter-spacing: 0.015em;
+    }
+    .font-script {
+      font-family: 'Caveat', cursive;
+    }
+    .font-mono-code {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+    }
+
+    /* Cinematic solid crimson PORTFOLIO banner */
+    .portfolio-hero-word {
+      font-family: 'Anton', 'Inter', sans-serif;
+      font-weight: 900;
+      font-size: clamp(3.6rem, 16.5vw, 14.5rem);
+      line-height: 0.82;
+      letter-spacing: 0.01em;
+      color: #FF1E2D;
+      text-shadow: 0 0 60px rgba(255, 30, 45, 0.28);
+      white-space: nowrap;
+      user-select: none;
+      animation: heroWordIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    @keyframes heroWordIn {
+      from { transform: translateY(18px) scale(0.985); opacity: 0.7; }
+      to { transform: translateY(0) scale(1); opacity: 1; }
+    }
+
+    /* Intro curtain — pure CSS auto-failsafe so it NEVER freezes */
+    #intro-curtain {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: #000000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      animation: curtainFade 0.6s ease 2.15s forwards;
+    }
+    #intro-curtain.done {
+      opacity: 0 !important;
+      visibility: hidden !important;
+      display: none !important;
+    }
+    @keyframes curtainFade {
+      to { opacity: 0; visibility: hidden; }
+    }
+
+    .intro-icon {
+      width: 58px;
+      height: 58px;
+      border: 1px solid rgba(255, 30, 45, 0.65);
+      background: #0A0A0C;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 42px rgba(255, 30, 45, 0.45);
+      animation: iconPulse 1.8s ease-in-out infinite;
+    }
+    @keyframes iconPulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 28px rgba(255, 30, 45, 0.35); }
+      50% { transform: scale(1.08); box-shadow: 0 0 60px rgba(255, 30, 45, 0.75); }
+    }
+
+    .skip-pill {
+      pointer-events: auto;
+      position: fixed;
+      bottom: 24px;
+      right: 20px;
+      z-index: 85;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(10, 10, 12, 0.9);
+      color: #D4D4DC;
+      padding: 6px 14px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: border-color 0.2s, color 0.2s;
+    }
+    .skip-pill:hover { border-color: var(--red); color: #fff; }
+
+    /* Minimal hairline navigation */
+    .topbar {
+      background: rgba(0, 0, 0, 0.82);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    /* Editorial red underline wipe */
+    .red-wipe {
+      height: 2px;
+      background: linear-gradient(90deg, #FF1E2D, rgba(255, 30, 45, 0.15) 75%, transparent);
+    }
+
+    /* Vertical red portrait/monogram aura frame */
+    .aura-frame {
+      position: relative;
+      background: radial-gradient(ellipse at 50% 38%, rgba(255, 30, 45, 0.38) 0%, rgba(140, 10, 21, 0.16) 42%, #050506 78%);
+      border: 1px solid rgba(255, 30, 45, 0.28);
+      overflow: hidden;
+    }
+    .aura-frame::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, transparent 50%, rgba(0, 0, 0, 0.88) 100%);
+      pointer-events: none;
+    }
+
+    /* Animated telemetry bars on right rail */
+    .bar-track {
+      height: 3px;
+      background: rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+      position: relative;
+    }
+    .bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #8C0A15, #FF1E2D, #FF6B75);
+      box-shadow: 0 0 12px rgba(255, 30, 45, 0.65);
+    }
+
+    /* Architectural deployment box */
+    .arch-card {
+      background: #060608;
+      border: 1px solid var(--line);
+      transition: border-color 0.25s ease, background 0.25s ease;
+    }
+    .arch-card:hover {
+      border-color: var(--line-red);
+      background: #09090D;
+    }
+
+    /* Interactive 8-Layer Architecture strip */
+    .layer-node {
+      border: 1px solid var(--line);
+      background: #0A0A0D;
+      color: #A1A1AA;
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+    .layer-node:hover,
+    .layer-node.active {
+      border-color: var(--red);
+      background: rgba(255, 30, 45, 0.14);
+      color: #FFFFFF;
+      box-shadow: 0 0 18px rgba(255, 30, 45, 0.22);
+    }
+
+    /* Subtle hairline button */
+    .btn-red {
+      background: var(--red);
+      color: #fff;
+      font-weight: 600;
+      transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+    .btn-red:hover {
+      background: #FF3341;
+      transform: translateY(-1px);
+      box-shadow: 0 0 28px rgba(255, 30, 45, 0.45);
+    }
+    .btn-line {
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #fff;
+      background: rgba(255, 255, 255, 0.02);
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+    .btn-line:hover {
+      border-color: var(--red);
+      background: rgba(255, 30, 45, 0.1);
+    }
+
+    /* Matrix cards */
+    .matrix-item {
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid transparent;
+      padding: 20px 0;
+      transition: border-color 0.2s ease;
+    }
+    .matrix-item:hover {
+      border-top-color: var(--red);
+    }
+
+    .tag-red {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--red);
+    }
+
+    #toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 95;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Slight subtle red vignette */
+    .vignette {
+      background: radial-gradient(circle at 50% 0%, rgba(255, 30, 45, 0.12), transparent 55%);
+    }
   </style>
 </head>
-<body class="antialiased selection:bg-[#E63946] selection:text-white">
+<body class="antialiased selection:bg-[#FF1E2D] selection:text-white">
 
-  <div id="intro-overlay" aria-label="Intro animation">
-    <canvas id="intro-canvas" class="absolute inset-0 w-full h-full"></canvas>
-    <div class="relative z-10 text-center px-6">
-      <div class="inline-flex items-center justify-center w-16 h-16 border border-[#E63946]/70 bg-[#0D0D11]/90 mb-4 shadow-[0_0_40px_rgba(230,57,70,0.35)]">
-        <span class="font-display text-3xl text-white">A</span>
-      </div>
-      <div class="font-mono-code text-[11px] tracking-[0.26em] uppercase text-[#E63946]">INITIALIZING PORTFOLIO</div>
+  <!-- Full-page live cursor swarm & sparkle engine -->
+  <canvas id="swarm-canvas" aria-hidden="true"></canvas>
+
+  <!-- Cinematic Intro Curtain (auto-fades via CSS even without JS) -->
+  <div id="intro-curtain" aria-hidden="true">
+    <div class="intro-icon">
+      <span class="font-display text-3xl text-white">A</span>
     </div>
-    <button id="skip-intro-btn" type="button" onclick="var o=document.getElementById('intro-overlay');if(o){o.classList.add('hidden-overlay');o.style.display='none';}" class="absolute bottom-8 right-6 z-20 btn-ghost px-3.5 py-1.5 font-mono-code text-[11px] uppercase tracking-widest">Skip →</button>
+    <button id="skip-btn" type="button" class="skip-pill" onclick="var c=document.getElementById('intro-curtain');if(c){c.classList.add('done');}this.style.display='none';">Skip</button>
   </div>
 
-  <header class="sticky top-0 z-50 glass-nav">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-      <a href="#top" class="flex items-center gap-2.5 min-w-0">
-        <span class="w-8 h-8 flex items-center justify-center bg-[#E63946] text-white font-display text-lg leading-none shrink-0">A</span>
-        <span class="font-display text-lg tracking-wider text-white">AATIF<span class="text-[#E63946]">.</span></span>
+  <!-- Minimal Topbar -->
+  <header class="sticky top-0 z-50 topbar">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
+      <a href="#top" class="font-display text-lg tracking-wider text-white flex items-center gap-1.5">
+        <span>AATIF<span class="text-[#FF1E2D]">.</span></span>
       </a>
-      <nav class="hidden md:flex items-center gap-7 font-mono-code text-[11px] uppercase tracking-[0.16em] text-[#9A9AA8]">
-        <a href="#about" class="hover:text-white">About</a>
-        <a href="#deployments" class="hover:text-white">Deployments</a>
-        <a href="#matrix" class="hover:text-white">Matrix</a>
-        <a href="#contact" class="hover:text-white">Contact</a>
+      <nav class="hidden md:flex items-center gap-8 font-mono-code text-[10px] uppercase tracking-[0.2em] text-[#8E8E99]">
+        <a href="#about" class="hover:text-white transition-colors">Philosophy</a>
+        <a href="#deployments" class="hover:text-white transition-colors">Deployments</a>
+        <a href="#matrix" class="hover:text-white transition-colors">Matrix</a>
+        <a href="#contact" class="hover:text-white transition-colors">Contact</a>
       </nav>
-      <div class="flex items-center gap-2 shrink-0">
-        <button id="replay-intro-btn" type="button" class="btn-ghost px-2.5 py-1.5 font-mono-code text-[10px] uppercase tracking-wider hidden sm:inline-flex">↻ Intro</button>
-        <a href="https://github.com/aatif-hash" target="_blank" rel="noopener" class="btn-crimson px-3 py-1.5 font-mono-code text-[11px] uppercase tracking-wider hidden sm:inline-flex">GitHub ↗</a>
-        <button id="mobile-menu-btn" type="button" aria-label="Menu" class="md:hidden btn-ghost px-2.5 py-1.5 font-mono-code text-xs">≡</button>
+      <div class="flex items-center gap-3">
+        <button id="replay-btn" type="button" class="hidden sm:inline-flex items-center gap-1.5 font-mono-code text-[10px] uppercase tracking-[0.16em] text-[#8E8E99] hover:text-white">
+          <span class="text-[#FF1E2D]">↻</span> Replay
+        </button>
+        <a href="https://github.com/aatif-hash" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 font-mono-code text-[10px] uppercase tracking-[0.16em] text-white border border-white/15 px-3 py-1.5 hover:border-[#FF1E2D] transition-colors">
+          <span class="w-1.5 h-1.5 rounded-full bg-[#22C55E]"></span> @aatif-hash
+        </a>
+        <button id="menu-btn" type="button" aria-label="Menu" class="md:hidden text-white font-mono-code text-sm border border-white/15 px-2.5 py-1">≡</button>
       </div>
     </div>
-    <div id="mobile-menu" class="hidden md:hidden border-t border-white/10 bg-[#0A0A0E] px-4 py-4 space-y-3 font-mono-code text-xs uppercase tracking-[0.16em]">
-      <a href="#about" class="block py-1 text-[#9A9AA8] mobile-link">01 · About</a>
-      <a href="#deployments" class="block py-1 text-[#9A9AA8] mobile-link">02 · Deployments</a>
-      <a href="#matrix" class="block py-1 text-[#9A9AA8] mobile-link">03 · Matrix</a>
-      <a href="#contact" class="block py-1 text-[#9A9AA8] mobile-link">04 · Contact</a>
-      <div class="pt-2 border-t border-white/10 flex gap-2">
-        <button id="mobile-replay-btn" type="button" class="btn-ghost flex-1 py-2 text-[11px] uppercase">↻ Replay Intro</button>
-        <a href="https://github.com/aatif-hash" target="_blank" rel="noopener" class="btn-crimson flex-1 py-2 text-center text-[11px] uppercase">GitHub ↗</a>
-      </div>
+    <div id="mobile-nav" class="hidden md:hidden border-t border-white/10 bg-black px-5 py-4 space-y-3 font-mono-code text-[11px] uppercase tracking-[0.18em]">
+      <a href="#about" class="block text-[#A1A1AA] hover:text-white m-link">Philosophy</a>
+      <a href="#deployments" class="block text-[#A1A1AA] hover:text-white m-link">Deployments</a>
+      <a href="#matrix" class="block text-[#A1A1AA] hover:text-white m-link">Matrix</a>
+      <a href="#contact" class="block text-[#A1A1AA] hover:text-white m-link">Contact</a>
     </div>
   </header>
 
-  <main id="top">
-    <section class="relative grid-bg overflow-hidden border-b border-white/10">
-      <div class="absolute inset-0 red-glow pointer-events-none"></div>
-      <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-8 pb-16 sm:pt-12 sm:pb-24 relative z-10">
-        <div class="portfolio-watermark text-center sm:text-left mb-3 sm:mb-2" aria-hidden="true">PORTFOLIO</div>
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
-          <div class="lg:col-span-7">
-            <div class="flex items-center gap-2.5 mb-3">
-              <span class="w-2 h-2 bg-[#E63946] inline-block rounded-full"></span>
-              <span class="font-mono-code text-[11px] tracking-[0.18em] uppercase text-[#9A9AA8]">OPEN SOURCE · CYBERSECURITY · SYSTEMS</span>
+  <main id="top" class="relative z-10">
+
+    <!-- HERO — Video-accurate massive solid crimson PORTFOLIO + 3-column composition -->
+    <section class="relative vignette border-b border-white/10 overflow-hidden">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 pt-5 pb-16 sm:pt-7 sm:pb-24">
+
+        <!-- Giant Bold Crimson PORTFOLIO Banner -->
+        <div class="portfolio-hero-word text-center mb-4 sm:mb-2">PORTFOLIO</div>
+
+        <!-- 3-Column Editorial Hero -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-6 items-center">
+
+          <!-- Left Column: Script Hello + Bold Name + Bio -->
+          <div class="lg:col-span-4 space-y-4">
+            <div>
+              <div class="font-script text-3xl sm:text-4xl text-white/95 leading-none mb-1">Hello, I'm</div>
+              <h1 class="font-display text-6xl sm:text-7xl text-white leading-[0.88] tracking-wide">
+                AATIF<span class="text-[#FF1E2D]">.</span>
+              </h1>
             </div>
-            <p class="font-serif-accent italic text-3xl sm:text-4xl text-[#E63946] leading-none mb-2">Hello, I'm</p>
-            <h1 class="font-display text-6xl sm:text-7xl md:text-8xl tracking-wide text-white leading-[0.9] mb-5">AATIF<span class="text-[#E63946]">.</span></h1>
-            <p class="text-sm sm:text-base text-[#B4B4C2] leading-relaxed max-w-xl mb-7">
-              Recent 12th-grade graduate preparing for college — building cybersecurity platforms, polyglot virtual machines, and quantum-noise research tools in public. Shipped <span class="text-white font-medium">CYBERNEXUS v1.0.0</span>, <span class="text-white font-medium">ChronosVM v1.0.0</span>, and <span class="text-white font-medium">4 merged open-source PRs</span>.
+            <div class="inline-block border border-[#FF1E2D]/45 bg-[#FF1E2D]/10 px-2.5 py-1 font-mono-code text-[10px] uppercase tracking-[0.16em] text-[#FF6B75]">
+              Cybersecurity · Systems · Open Source
+            </div>
+            <p class="text-sm text-[#A1A1AA] leading-relaxed">
+              Recent 12th-grade graduate preparing for college — building modular security platforms, polyglot virtual machines, and quantum-noise research tools in public.
             </p>
-            <div class="flex flex-wrap gap-3 mb-7">
-              <a href="#deployments" class="btn-crimson px-5 py-3 font-mono-code text-xs uppercase tracking-[0.14em]">Explore Systems →</a>
-              <button id="copy-handle-btn" type="button" class="btn-ghost px-5 py-3 font-mono-code text-xs uppercase tracking-[0.14em] inline-flex items-center gap-2">@aatif-hash <svg class="w-3.5 h-3.5 text-[#E63946]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
-            </div>
-            <div class="grid grid-cols-3 gap-3 max-w-md pt-5 border-t border-white/10">
-              <div><div class="font-display text-2xl sm:text-3xl text-white">03</div><div class="font-mono-code text-[10px] uppercase tracking-wider text-[#9A9AA8]">Live Labs</div></div>
-              <div><div class="font-display text-2xl sm:text-3xl text-[#E63946]">04</div><div class="font-mono-code text-[10px] uppercase tracking-wider text-[#9A9AA8]">Merged PRs</div></div>
-              <div><div class="font-display text-2xl sm:text-3xl text-white">26/26</div><div class="font-mono-code text-[10px] uppercase tracking-wider text-[#9A9AA8]">CI Tests</div></div>
+            <div class="flex flex-wrap gap-2.5 pt-1">
+              <a href="#deployments" class="btn-red px-4 py-2.5 font-mono-code text-[11px] uppercase tracking-[0.14em]">Explore Systems →</a>
+              <a href="https://aatif-hash.github.io/cybernexus/" target="_blank" rel="noopener" class="btn-line px-4 py-2.5 font-mono-code text-[11px] uppercase tracking-[0.14em]">Live Lab ↗</a>
             </div>
           </div>
-          <div class="lg:col-span-5">
-            <div class="panel relative overflow-hidden p-5 sm:p-6 bg-[#0B0B0F]">
-              <div class="scanline"></div>
-              <div class="relative z-10 flex items-center justify-between mb-4 font-mono-code text-[10px] uppercase tracking-[0.16em] text-[#9A9AA8]">
-                <span class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-[#22C55E]"></span>ONLINE</span>
-                <span id="ist-clock" class="tabular-nums text-white">--:--:-- IST</span>
+
+          <!-- Center Column: Dramatic Vertical Crimson Aura Monogram -->
+          <div class="lg:col-span-4 flex justify-center">
+            <div class="aura-frame w-full max-w-[290px] h-[330px] sm:h-[360px] flex flex-col items-center justify-center relative">
+              <svg viewBox="0 0 220 260" class="w-44 h-52 relative z-10" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Aatif monogram emblem">
+                <circle cx="110" cy="118" r="78" stroke="#FF1E2D" stroke-width="0.9" opacity="0.45" />
+                <circle cx="110" cy="118" r="58" stroke="#FFFFFF" stroke-width="0.7" stroke-dasharray="4 5" opacity="0.3" />
+                <path d="M68 176L110 56L152 176" stroke="#FFFFFF" stroke-width="9" stroke-linecap="square" />
+                <line x1="82" y1="142" x2="138" y2="142" stroke="#FF1E2D" stroke-width="6" />
+                <circle cx="110" cy="40" r="3.5" fill="#FF1E2D" />
+              </svg>
+              <div class="absolute bottom-4 left-4 right-4 z-10 flex items-center justify-between font-mono-code text-[9px] uppercase tracking-[0.18em] text-[#A1A1AA]">
+                <span>INDIA · IST</span>
+                <span id="live-clock" class="text-[#FF1E2D] tabular-nums">--:--:--</span>
               </div>
-              <div class="relative h-56 sm:h-64 border border-[#E63946]/35 bg-[#090406] flex items-center justify-center overflow-hidden mb-4">
-                <div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_40%,rgba(230,57,70,0.4),transparent_65%)]"></div>
-                <svg viewBox="0 0 260 220" class="w-48 h-40 relative z-10" fill="none">
-                  <polygon points="130,18 220,70 220,150 130,202 40,150 40,70" stroke="#E63946" stroke-width="1.2" opacity="0.45"/>
-                  <polygon points="130,38 200,78 200,142 130,182 60,142 60,78" stroke="#fff" stroke-width="0.9" stroke-dasharray="5 4" opacity="0.35"/>
-                  <circle cx="130" cy="110" r="46" stroke="#E63946" stroke-width="1.4" opacity="0.7"/>
-                  <path d="M104 148L130 68L156 148" stroke="#fff" stroke-width="5" stroke-linecap="square"/>
-                  <line x1="112" y1="125" x2="148" y2="125" stroke="#E63946" stroke-width="4"/>
-                  <circle cx="130" cy="18" r="3.5" fill="#E63946"/><circle cx="220" cy="150" r="3.5" fill="#E63946"/><circle cx="40" cy="150" r="3.5" fill="#E63946"/>
-                </svg>
-                <div class="absolute bottom-2.5 left-3 right-3 flex justify-between font-mono-code text-[9px] tracking-[0.16em] uppercase text-[#E63946]/80"><span>NODE // AATIF-HASH</span><span>INDIA · IST</span></div>
+            </div>
+          </div>
+
+          <!-- Right Column: Clean Minimal Telemetry Bars (video-style) -->
+          <div class="lg:col-span-4 space-y-5 font-mono-code">
+            <div>
+              <div class="flex justify-between text-[10px] uppercase tracking-[0.16em] mb-1.5">
+                <span class="text-white">CYBERNEXUS v1.0.0</span>
+                <span class="text-[#22C55E]">26/26 TESTS</span>
               </div>
-              <div class="relative z-10 space-y-2 font-mono-code text-[11px]">
-                <div class="flex justify-between border-b border-white/10 pb-1.5"><span class="text-[#9A9AA8]">Latest Release</span><span class="text-white">CYBERNEXUS <span class="text-[#E63946]">v1.0.0</span></span></div>
-                <div class="flex justify-between border-b border-white/10 pb-1.5"><span class="text-[#9A9AA8]">Compiler / VM</span><span class="text-white">ChronosVM <span class="text-[#E63946]">v1.0.0</span></span></div>
-                <div class="flex justify-between"><span class="text-[#9A9AA8]">Open Source</span><span class="text-[#22C55E]">esploro-group · 4 PRs</span></div>
+              <div class="bar-track"><div class="bar-fill" style="width:100%"></div></div>
+              <div class="text-[11px] text-[#8E8E99] mt-1">8 FastAPI routers · Next.js 15 · MIT</div>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-[10px] uppercase tracking-[0.16em] mb-1.5">
+                <span class="text-white">ChronosVM Polyglot</span>
+                <span class="text-[#FF1E2D]">4 LAYERS</span>
               </div>
+              <div class="bar-track"><div class="bar-fill" style="width:88%"></div></div>
+              <div class="text-[11px] text-[#8E8E99] mt-1">C11 · C++20 · Python 3.11 · Node.js</div>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-[10px] uppercase tracking-[0.16em] mb-1.5">
+                <span class="text-white">Open Source (esploro-group)</span>
+                <span class="text-white">4 MERGED PRs</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill" style="width:76%"></div></div>
+              <div class="text-[11px] text-[#8E8E99] mt-1">regllm#192 · regulus#294 · talent#91 · regulus#159</div>
+            </div>
+
+            <div class="pt-2 border-t border-white/10 flex items-center justify-between text-[10px] uppercase tracking-[0.16em]">
+              <button id="copy-btn" type="button" class="text-[#A1A1AA] hover:text-white underline underline-offset-4 decoration-[#FF1E2D]">Copy @aatif-hash</button>
+              <a href="https://dev.to/aatifkhan" target="_blank" rel="noopener" class="text-[#FF1E2D] hover:underline">Dev.to ↗</a>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- 01 · BACKGROUND & PHILOSOPHY -->
+    <section id="about" class="py-20 sm:py-28 border-b border-white/10">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6">
+        <div class="tag-red mb-3">01 — Background &amp; Philosophy</div>
+        <h2 class="text-3xl sm:text-5xl font-bold tracking-tight text-white mb-6">
+          Background &amp; Philosophy
+        </h2>
+        <div class="red-wipe w-40 mb-10"></div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10">
+          <div class="lg:col-span-7 space-y-5 text-sm sm:text-base text-[#A1A1AA] leading-relaxed">
+            <p class="text-white text-lg sm:text-xl font-light leading-snug">
+              I focus on understanding how software works under the hood — so I can build reliable systems and defend them from first principles.
+            </p>
+            <p>
+              As a recent 12th-grade graduate preparing for college, I ship real open-source projects in public instead of waiting for university courses to start. My recent work spans defensive cybersecurity, cryptography, compilers, virtual machines, and quantum noise simulation.
+            </p>
+            <p>
+              Every release in my portfolio was built and shipped using lightweight web workflows, automated GitHub Actions CI, and GitHub Pages — with explicit <code class="text-white/90">SPECS_ONLY</code> and <code class="text-white/90">CONFIG_REQUIRED</code> flags instead of simulated "live" claims.
+            </p>
+          </div>
+
+          <div class="lg:col-span-5 space-y-6 border-l border-white/10 pl-6">
+            <div>
+              <div class="tag-red mb-1">Core Focus</div>
+              <div class="text-white font-medium">Cybersecurity, Cryptography &amp; Systems</div>
+            </div>
+            <div>
+              <div class="tag-red mb-1">Verification First</div>
+              <div class="text-white font-medium">Automated CI &amp; Honest Runtime States</div>
+            </div>
+            <div>
+              <div class="tag-red mb-1">Public Record</div>
+              <div class="text-white font-medium">3 Live Browser Labs · 4 Merged PRs · MIT</div>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <section id="about" class="py-16 sm:py-24 border-b border-white/10 reveal">
+    <!-- 02 · FLAGSHIP DEPLOYMENTS -->
+    <section id="deployments" class="py-20 sm:py-28 border-b border-white/10">
       <div class="max-w-6xl mx-auto px-4 sm:px-6">
-        <div class="eyebrow mb-3">01 · Identity &amp; Principles</div>
-        <h2 class="font-display text-4xl sm:text-6xl text-white uppercase tracking-wide mb-10">Background &amp; <span class="text-[#E63946]">Philosophy</span></h2>
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          <div class="lg:col-span-7 space-y-5 text-sm sm:text-base leading-relaxed text-[#B4B4C2]">
-            <p class="text-lg sm:text-xl text-white font-serif-accent italic">"I learn how software works under the hood so I can both build reliable systems and secure them."</p>
-            <p>I'm <strong class="text-white">Aatif</strong>, a recent 12th-grade graduate preparing for college. Before university lectures begin, I'm building practical engineering habits in public — focusing on cybersecurity, cryptography, memory safety, networking, and systems programming.</p>
-            <p>Without a desktop setup or local Docker rig, I shipped my latest releases directly through mobile web workflows, automated GitHub Actions CI, and GitHub Pages.</p>
-          </div>
-          <div class="lg:col-span-5 space-y-3">
-            <div class="panel p-4"><div class="font-mono-code text-[10px] uppercase tracking-widest text-[#E63946] mb-1">01 · Track</div><div class="text-sm font-medium text-white">Software Dev &amp; Cybersecurity</div><div class="text-xs text-[#9A9AA8] mt-0.5">First-principles systems &amp; defensive security</div></div>
-            <div class="panel p-4"><div class="font-mono-code text-[10px] uppercase tracking-widest text-[#E63946] mb-1">02 · Honest Engineering</div><div class="text-sm font-medium text-white">No Fake Live Data</div><div class="text-xs text-[#9A9AA8] mt-0.5">Explicit <code class="text-white/80">SPECS_ONLY</code> &amp; <code class="text-white/80">CONFIG_REQUIRED</code> states</div></div>
-            <div class="panel p-4"><div class="font-mono-code text-[10px] uppercase tracking-widest text-[#E63946] mb-1">03 · Location</div><div class="text-sm font-medium text-white">India · IST (UTC+5:30)</div><div class="text-xs text-[#9A9AA8] mt-0.5">Class of 2026 · College bound</div></div>
-          </div>
-        </div>
-      </div>
-    </section>
+        <div class="tag-red mb-3">02 — Production &amp; Research Builds</div>
+        <h2 class="text-3xl sm:text-5xl font-bold tracking-tight text-white mb-6">
+          Flagship Deployments
+        </h2>
+        <div class="red-wipe w-48 mb-12"></div>
 
-    <section id="deployments" class="py-16 sm:py-24 border-b border-white/10 reveal">
-      <div class="max-w-6xl mx-auto px-4 sm:px-6">
-        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-5 mb-10">
-          <div>
-            <div class="eyebrow mb-3">02 · Selected Systems</div>
-            <h2 class="font-display text-4xl sm:text-6xl text-white uppercase tracking-wide">Flagship <span class="text-[#E63946]">Deployments</span></h2>
-          </div>
-          <div class="flex flex-wrap gap-2 font-mono-code text-[11px] uppercase tracking-wider">
-            <button type="button" class="filter-btn active px-3 py-1.5" data-filter="all">All (3)</button>
-            <button type="button" class="filter-btn px-3 py-1.5" data-filter="security">Security</button>
-            <button type="button" class="filter-btn px-3 py-1.5" data-filter="systems">Systems</button>
-            <button type="button" class="filter-btn px-3 py-1.5" data-filter="quantum">Quantum</button>
-          </div>
-        </div>
-        <div class="space-y-6">
-          <article class="deployment-card panel p-6 sm:p-8 relative overflow-hidden" data-category="security">
-            <div class="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-[#E63946] via-[#FF2E43] to-transparent"></div>
-            <div class="flex flex-wrap items-center justify-between gap-3 mb-4 font-mono-code text-[10px] uppercase tracking-[0.16em]">
-              <span class="px-2.5 py-1 bg-[#E63946]/15 border border-[#E63946]/45 text-[#E63946]">★ FLAGSHIP · v1.0.0</span>
-              <span class="text-[#22C55E]">● CI #48 GREEN · 26/26 TESTS</span>
-            </div>
-            <h3 class="font-display text-3xl sm:text-5xl text-white uppercase tracking-wide mb-3">CYBERNEXUS <span class="text-[#9A9AA8] text-lg sm:text-2xl font-mono-code font-normal normal-case">— Intelligence &amp; Cryptography</span></h3>
-            <p class="text-sm sm:text-base text-[#B4B4C2] leading-relaxed max-w-3xl mb-6">Modular security research platform with 8 FastAPI routers (<code>dashboard</code>, <code>crypto</code>, <code>pqc</code>, <code>auth</code>, <code>vulnerabilities</code>, <code>network</code>, <code>secops</code>, <code>research</code>), Next.js 15 + TypeScript shell, and an interactive browser lab.</p>
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 py-4 mb-6 border-y border-white/10 font-mono-code">
-              <div><div class="text-xl font-semibold text-white">8</div><div class="text-[10px] uppercase text-[#9A9AA8]">FastAPI Routers</div></div>
-              <div><div class="text-xl font-semibold text-[#E63946]">26/26</div><div class="text-[10px] uppercase text-[#9A9AA8]">Tests Passing</div></div>
-              <div><div class="text-xl font-semibold text-white">FIPS</div><div class="text-[10px] uppercase text-[#9A9AA8]">203 / 204 / 205</div></div>
-              <div><div class="text-xl font-semibold text-[#22C55E]">MIT</div><div class="text-[10px] uppercase text-[#9A9AA8]">Open Source</div></div>
-            </div>
-            <div class="flex flex-wrap gap-3">
-              <a href="https://aatif-hash.github.io/cyb
+        <!-- Primary Featured Deployment: CYBERNEXUS with Interactive 8-Layer Bar -->
+        <article class="arch-card p-6 sm:p-9 mb-8">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4 font-mono-code text-[10px] uppercase tracking-[0.18em]">
+            <span class="text-[#FF1E2D]">★ Flagship · Release v1.0.0</span>
+            <span class="text-[#22C55E]">● CYBERNEX
